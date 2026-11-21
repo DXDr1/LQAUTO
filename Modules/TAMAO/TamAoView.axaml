@@ -1,0 +1,242 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LQAUTO.Modules.TamAo.TamAoView">
+
+    <ScrollViewer Background="Transparent">
+        <StackPanel Margin="16" Spacing="18">
+
+            <Border Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1" CornerRadius="4" Padding="18">
+            <Grid ColumnDefinitions="5,*,Auto" ColumnSpacing="14">
+                <Border Background="#22C55E" CornerRadius="2"/>
+                <StackPanel Grid.Column="1" Spacing="4">
+                    <TextBlock Text="HỖ TRỢ NGẮM" FontSize="10" FontWeight="SemiBold" LetterSpacing="2" Foreground="#22C55E"/>
+                    <TextBlock Text="TÂM ẢO" FontSize="25" FontWeight="SemiBold" LetterSpacing="3.2" Foreground="{DynamicResource AppTextBrush}" />
+                    <TextBlock x:Name="StatusText"
+                               Text="TẮT | Chờ"
+                               Foreground="{DynamicResource AppMutedTextBrush}"
+                               FontSize="13" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Button Content="ĐẶT LẠI LỆCH TÂM"
+                            MinWidth="118"
+                            Height="36"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            Click="ResetOffset_Click" />
+                </StackPanel>
+            </Grid>
+            </Border>
+
+            <Grid ColumnDefinitions="360,*" ColumnSpacing="18">
+
+                <StackPanel Grid.Column="0" Spacing="18">
+                    <Border Background="{DynamicResource AppCardBrush}"
+                            BorderBrush="{DynamicResource AppBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="1"
+                            Padding="18">
+                        <StackPanel Spacing="14">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="Xem trước" FontSize="17" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppPrimaryBrush}" />
+                                    <TextBlock Text=""
+                                               FontSize="12"
+                                               Foreground="{DynamicResource AppMutedTextBrush}" />
+                                </StackPanel>
+                                <Border Grid.Column="1"
+                                        Width="10"
+                                        Height="10"
+                                        CornerRadius="1"
+                                        Background="#22C55E"
+                                        VerticalAlignment="Top" />
+                            </Grid>
+
+                            <Border Height="220"
+                                    HorizontalAlignment="Stretch"
+                                    Background="{DynamicResource AppSurfaceBrush}"
+                                    BorderBrush="{DynamicResource AppDividerBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="1"
+                                    ClipToBounds="True">
+                                <Grid>
+                                    <Canvas x:Name="LargePreviewCanvas"
+                                            Width="220"
+                                            Height="140"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Background="Transparent"
+                                            IsHitTestVisible="False" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{DynamicResource AppCardBrush}"
+                            BorderBrush="{DynamicResource AppBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="1"
+                            Padding="18">
+                        <StackPanel Spacing="14">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="Kiểu tâm" FontSize="17" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppPrimaryBrush}" />
+                                <TextBlock Text=""
+                                           FontSize="12"
+                                           Foreground="{DynamicResource AppMutedTextBrush}" />
+                            </StackPanel>
+
+                            <WrapPanel x:Name="StylePreviewPanel" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+
+                <StackPanel Grid.Column="1" Spacing="18">
+
+                    <Border Background="{DynamicResource AppCardBrush}"
+                            BorderBrush="{DynamicResource AppBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="1"
+                            Padding="18">
+                        <StackPanel Spacing="16">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="Màu sắc" FontSize="17" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppPrimaryBrush}" />
+                                <TextBlock Text=""
+                                           FontSize="12"
+                                           Foreground="{DynamicResource AppMutedTextBrush}" />
+                            </StackPanel>
+
+                            <Grid ColumnDefinitions="150,*,96,44" ColumnSpacing="10">
+                                <TextBox x:Name="ColorTextBox"
+                                         Grid.Column="0"
+                                         Height="38"
+                                         Watermark="#FFFFFF"
+                                         VerticalContentAlignment="Center" />
+                                <Border Grid.Column="1"
+                                        Height="38"
+                                        Background="{DynamicResource AppSurfaceBrush}"
+                                        BorderBrush="{DynamicResource AppDividerBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="1">
+                                    <TextBlock Text=""
+                                               Foreground="{DynamicResource AppMutedTextBrush}"
+                                               Margin="12,0"
+                                               VerticalAlignment="Center" />
+                                </Border>
+                                <Button Grid.Column="2"
+                                        Content="CHỌN"
+                                        Height="38"
+                                        HorizontalContentAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        Click="ChooseColor_Click" />
+                                <Border x:Name="ColorPreviewBox"
+                                        Grid.Column="3"
+                                        Width="38"
+                                        Height="38"
+                                        CornerRadius="1"
+                                        BorderBrush="{DynamicResource AppDividerBrush}"
+                                        BorderThickness="1" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{DynamicResource AppCardBrush}"
+                            BorderBrush="{DynamicResource AppBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="1"
+                            Padding="18">
+                        <StackPanel Spacing="16">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="Kích thước &amp; hiển thị" FontSize="17" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppPrimaryBrush}" />
+                                <TextBlock Text=""
+                                           FontSize="12"
+                                           Foreground="{DynamicResource AppMutedTextBrush}" />
+                            </StackPanel>
+
+                            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+                                  ColumnDefinitions="150,*,72"
+                                  RowSpacing="14"
+                                  ColumnSpacing="14">
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Kích thước" Foreground="{DynamicResource AppTextBrush}" VerticalAlignment="Center" />
+                                <Slider x:Name="SizeSlider" Grid.Row="0" Grid.Column="1" Minimum="10" Maximum="60" VerticalAlignment="Center" />
+                                <TextBlock x:Name="SizeValueText" Grid.Row="0" Grid.Column="2" Foreground="{DynamicResource AppMutedTextBrush}" VerticalAlignment="Center" />
+
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Độ dày" Foreground="{DynamicResource AppTextBrush}" VerticalAlignment="Center" />
+                                <Slider x:Name="ThicknessSlider" Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="5" VerticalAlignment="Center" />
+                                <TextBlock x:Name="ThicknessValueText" Grid.Row="1" Grid.Column="2" Foreground="{DynamicResource AppMutedTextBrush}" VerticalAlignment="Center" />
+
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Khoảng hở" Foreground="{DynamicResource AppTextBrush}" VerticalAlignment="Center" />
+                                <Slider x:Name="GapSlider" Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="36" VerticalAlignment="Center" />
+                                <TextBlock x:Name="GapValueText" Grid.Row="2" Grid.Column="2" Foreground="{DynamicResource AppMutedTextBrush}" VerticalAlignment="Center" />
+
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="Kích thước chấm" Foreground="{DynamicResource AppTextBrush}" VerticalAlignment="Center" />
+                                <Slider x:Name="DotSizeSlider" Grid.Row="3" Grid.Column="1" Minimum="1" Maximum="10" VerticalAlignment="Center" />
+                                <TextBlock x:Name="DotSizeValueText" Grid.Row="3" Grid.Column="2" Foreground="{DynamicResource AppMutedTextBrush}" VerticalAlignment="Center" />
+
+                                <TextBlock Grid.Row="4" Grid.Column="0" Text="Độ trong suốt" Foreground="{DynamicResource AppTextBrush}" VerticalAlignment="Center" />
+                                <Slider x:Name="OpacitySlider" Grid.Row="4" Grid.Column="1" Minimum="0" Maximum="100" VerticalAlignment="Center" />
+                                <TextBlock x:Name="OpacityValueText" Grid.Row="4" Grid.Column="2" Foreground="{DynamicResource AppMutedTextBrush}" VerticalAlignment="Center" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="18">
+                        <Border Grid.Column="0"
+                                Background="{DynamicResource AppCardBrush}"
+                                BorderBrush="{DynamicResource AppDividerBrush}"
+                                BorderThickness="1"
+                                CornerRadius="1"
+                                Padding="18">
+                            <StackPanel Spacing="16">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="Lệch tâm" FontSize="17" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppPrimaryBrush}" />
+                                    <TextBlock Text=""
+                                               FontSize="12"
+                                               Foreground="{DynamicResource AppMutedTextBrush}" />
+                                </StackPanel>
+
+                                <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="76,*,70" RowSpacing="14" ColumnSpacing="12">
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Ngang X" Foreground="{DynamicResource AppTextBrush}" VerticalAlignment="Center" />
+                                    <Slider x:Name="OffsetXSlider" Grid.Row="0" Grid.Column="1" Minimum="-300" Maximum="300" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="OffsetXValueText" Grid.Row="0" Grid.Column="2" Foreground="{DynamicResource AppMutedTextBrush}" VerticalAlignment="Center" />
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Dọc Y" Foreground="{DynamicResource AppTextBrush}" VerticalAlignment="Center" />
+                                    <Slider x:Name="OffsetYSlider" Grid.Row="1" Grid.Column="1" Minimum="-300" Maximum="300" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="OffsetYValueText" Grid.Row="1" Grid.Column="2" Foreground="{DynamicResource AppMutedTextBrush}" VerticalAlignment="Center" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="1"
+                                Background="{DynamicResource AppCardBrush}"
+                                BorderBrush="{DynamicResource AppDividerBrush}"
+                                BorderThickness="1"
+                                CornerRadius="1"
+                                Padding="18">
+                            <StackPanel Spacing="14">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="Tuỳ chọn" FontSize="17" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppPrimaryBrush}" />
+                                    <TextBlock Text=""
+                                               FontSize="12"
+                                               Foreground="{DynamicResource AppMutedTextBrush}" />
+                                </StackPanel>
+
+                                <CheckBox x:Name="ShowDotCheckBox" Content="Hiện chấm giữa" />
+                                <CheckBox x:Name="ShowGlowCheckBox" Content="Hiệu ứng phát sáng" />
+                                <CheckBox x:Name="HideFromCaptureCheckBox" Content="Ẩn khỏi ghi hình" />
+
+                                <Border Height="1" Background="{DynamicResource AppBorderBrush}" Margin="0,4" />
+
+                                <Button Content="Đặt lại toàn bộ"
+                                        Height="36"
+                                        HorizontalContentAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        Click="Reset_Click" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+            </Grid>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

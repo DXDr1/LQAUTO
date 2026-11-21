@@ -1,0 +1,27 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LQAUTO.Modules.MayTinh.MayTinhHighlightOverlayWindow"
+        SystemDecorations="None"
+        ShowInTaskbar="False"
+        CanResize="False"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        Topmost="True"
+        ShowActivated="False">
+
+    <Canvas x:Name="RootCanvas"
+            Background="Transparent">
+        <Border x:Name="HighlightBorder"
+                BorderBrush="#FFFF4D"
+                BorderThickness="2"
+                CornerRadius="4"
+                Background="#22FFFF4D"
+                IsVisible="False" />
+
+        <TextBlock x:Name="HighlightText"
+                   Foreground="#FFFF4D"
+                   FontSize="14"
+                   FontWeight="Bold"
+                   IsVisible="False" />
+    </Canvas>
+</Window>

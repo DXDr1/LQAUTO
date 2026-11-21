@@ -1,0 +1,89 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LQAUTO.UpdateWindow"
+        Width="520"
+        Height="260"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        Background="#071011"
+        TransparencyLevelHint="AcrylicBlur"
+        WindowDecorations="None"
+        FontFamily="Segoe UI"
+        Topmost="True">
+  <Border Margin="14"
+          Padding="24"
+          Background="#E6071011"
+          BorderBrush="#D9C66A18"
+          BorderThickness="2">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel>
+          <TextBlock Text="CẬP NHẬT LQAUTO"
+                     FontSize="22"
+                     FontWeight="Bold"
+                     Foreground="#FFE7A322"/>
+          <TextBlock x:Name="VersionText"
+                     Text="Đang kiểm tra bản cập nhật..."
+                     Margin="0,6,0,0"
+                     FontSize="13"
+                     Foreground="#CFECE6CF"/>
+        </StackPanel>
+
+        <Border Grid.Column="1"
+                Width="54"
+                Height="28"
+                BorderBrush="#88E7A322"
+                BorderThickness="1"
+                Background="#331D1204">
+          <TextBlock Text="ĐANG CHẠY"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center"
+                     FontSize="11"
+                     FontWeight="Bold"
+                     Foreground="#FFFFD073"/>
+        </Border>
+      </Grid>
+
+      <TextBlock x:Name="StatusText"
+                 Grid.Row="1"
+                 Margin="0,26,0,0"
+                 Text="Đang kết nối GitHub..."
+                 FontSize="16"
+                 FontWeight="SemiBold"
+                 Foreground="#FFFFFFFF"/>
+
+      <ProgressBar x:Name="ProgressBar"
+                   Grid.Row="2"
+                   Margin="0,18,0,0"
+                   Height="16"
+                   Minimum="0"
+                   Maximum="100"
+                   Value="0"
+                   Foreground="#FFE7A322"
+                   Background="#261A1F22"/>
+
+      <Grid Grid.Row="3"
+            Margin="0,10,0,0"
+            ColumnDefinitions="*,Auto">
+        <TextBlock x:Name="DetailText"
+                   Text="Vui lòng không tắt ứng dụng."
+                   FontSize="12"
+                   Foreground="#AEECE6CF"/>
+        <TextBlock x:Name="PercentText"
+                   Grid.Column="1"
+                   Text="0%"
+                   FontSize="12"
+                   FontWeight="Bold"
+                   Foreground="#FFFFD073"/>
+      </Grid>
+
+      <TextBlock Grid.Row="4"
+                 Margin="0,22,0,0"
+                 Text="Ứng dụng sẽ tự đóng, áp dụng bản mới và mở lại sau khi hoàn tất."
+                 TextWrapping="Wrap"
+                 FontSize="12"
+                 Foreground="#78FFFFFF"/>
+    </Grid>
+  </Border>
+</Window>

@@ -1,0 +1,245 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LQAUTO.Modules.CanhBao.CanhBaoView">
+
+    <ScrollViewer Background="Transparent">
+        <StackPanel Margin="16" Spacing="16">
+
+            <Border Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1" CornerRadius="4" Padding="18">
+                <Grid ColumnDefinitions="5,*,Auto" ColumnSpacing="14">
+                    <Border Background="#EF4444" CornerRadius="2"/>
+                    <StackPanel Grid.Column="1" Spacing="4">
+                        <TextBlock Text="GIÁM SÁT NHÂN VẬT" FontSize="10" FontWeight="SemiBold" LetterSpacing="2" Foreground="#EF4444"/>
+                        <TextBlock Text="CẢNH BÁO" FontSize="25" FontWeight="SemiBold" LetterSpacing="3.2" Foreground="{DynamicResource AppTextBrush}"/>
+                        <TextBlock x:Name="StatusText" Text="TẮT | Chờ" Foreground="{DynamicResource AppMutedTextBrush}" FontSize="12"/>
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="XÓA DỮ LIỆU" MinWidth="110" Height="38" VerticalAlignment="Center" Click="DeleteData_Click"/>
+                </Grid>
+            </Border>
+
+            <Border Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1" Padding="14">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <StackPanel Spacing="3">
+                        <TextBlock Text="NHẬN DIỆN GIAO DIỆN NGHIÊNG" FontSize="15" FontWeight="SemiBold" LetterSpacing="1.6" Foreground="{DynamicResource AppPrimaryBrush}" />
+                        <TextBlock x:Name="HudColorText" Text="Calibration: hồi đầy máu 100%, mặc giáp đầy 100%, để thanh oxy hiện rõ; nhận MÀU MÁU + MÀU GIÁP rồi bấm DETECT HUD. Tool nối 4 góc từng cây thành polygon và lưu theo tỷ lệ resolution." Foreground="{DynamicResource AppMutedTextBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                        <Button Content="MÀU MÁU" MinWidth="105" Height="38" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="DetectHudColor_Click" />
+                        <Button Content="MÀU GIÁP" MinWidth="105" Height="38" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="DetectArmorColor_Click" />
+                        <Button Content="NHẬN DIỆN" MinWidth="120" Height="38" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="FixHud_Click" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="14">
+                <Border Grid.Row="0" Grid.Column="0" Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1" Padding="18">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Máu" FontSize="16" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppPrimaryBrush}" />
+                                <TextBlock x:Name="HealthPercentText" Text="--%" Foreground="#F87171" FontSize="24" FontWeight="SemiBold" LetterSpacing="3.2" />
+                                <TextBlock x:Name="HealthRegionText" Text="Chưa chọn" Foreground="{DynamicResource AppMutedTextBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <CheckBox x:Name="HealthEnabledCheckBox" Grid.Column="1" Content="BẬT CẢNH BÁO" IsChecked="True" VerticalAlignment="Top" />
+                        </Grid>
+                        <TextBox x:Name="HealthThresholdBox" Text="20" />
+                        <Grid ColumnDefinitions="Auto,90,*" ColumnSpacing="8">
+                            <CheckBox x:Name="HealthAutoPressCheckBox" Content="TỰ BẤM" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="Phím" Foreground="{DynamicResource AppMutedTextBrush}" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="2" x:Name="HealthAutoPressKeyBox" Text="D4" />
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <TextBlock Text="Cooldown (ms)" Foreground="{DynamicResource AppMutedTextBrush}" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1" x:Name="HealthAutoPressCooldownBox" Text="9000" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="XEM VÙNG" Tag="Health" Click="PreviewRegion_Click" />
+                            <Button Content="TEST ÂM" Tag="HP.wav" Click="TestAudio_Click" />
+                            <Button Content="TEST CẢNH BÁO" Tag="Health" Click="TestAlert_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="0" Grid.Column="1" Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1" Padding="18">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Giáp" FontSize="16" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppPrimaryBrush}" />
+                                <TextBlock x:Name="ArmorPercentText" Text="--%" Foreground="#60A5FA" FontSize="24" FontWeight="SemiBold" LetterSpacing="3.2" />
+                                <TextBlock x:Name="ArmorRegionText" Text="Chưa chọn" Foreground="{DynamicResource AppMutedTextBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <CheckBox x:Name="ArmorEnabledCheckBox" Grid.Column="1" Content="BẬT CẢNH BÁO" IsChecked="True" VerticalAlignment="Top" />
+                        </Grid>
+                        <TextBox x:Name="ArmorThresholdBox" Text="20" />
+                        <Grid ColumnDefinitions="Auto,90,*" ColumnSpacing="8">
+                            <CheckBox x:Name="ArmorAutoPressCheckBox" Content="TỰ BẤM" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="Phím" Foreground="{DynamicResource AppMutedTextBrush}" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="2" x:Name="ArmorAutoPressKeyBox" Text="D5" />
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <TextBlock Text="Cooldown (ms)" Foreground="{DynamicResource AppMutedTextBrush}" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1" x:Name="ArmorAutoPressCooldownBox" Text="9000" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="XEM VÙNG" Tag="Armor" Click="PreviewRegion_Click" />
+                            <Button Content="TEST ÂM" Tag="ARMOR.wav" Click="TestAudio_Click" />
+                            <Button Content="TEST CẢNH BÁO" Tag="Armor" Click="TestAlert_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="1" Grid.Column="0" Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1" Padding="18">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Đồ ăn" FontSize="16" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppPrimaryBrush}" />
+                                <TextBlock x:Name="FoodPercentText" Text="--%" Foreground="#FBBF24" FontSize="24" FontWeight="SemiBold" LetterSpacing="3.2" />
+                                <TextBlock x:Name="FoodRegionText" Text="Chưa chọn" Foreground="{DynamicResource AppMutedTextBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <CheckBox x:Name="FoodEnabledCheckBox" Grid.Column="1" Content="BẬT CẢNH BÁO" IsChecked="True" VerticalAlignment="Top" />
+                        </Grid>
+                        <TextBox x:Name="FoodThresholdBox" Text="20" />
+                        <Grid ColumnDefinitions="Auto,90,*" ColumnSpacing="8">
+                            <CheckBox x:Name="FoodAutoPressCheckBox" Content="TỰ BẤM" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="Phím" Foreground="{DynamicResource AppMutedTextBrush}" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="2" x:Name="FoodAutoPressKeyBox" Text="D2" />
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <TextBlock Text="Cooldown (ms)" Foreground="{DynamicResource AppMutedTextBrush}" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1" x:Name="FoodAutoPressCooldownBox" Text="9000" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="XEM VÙNG" Tag="Food" Click="PreviewRegion_Click" />
+                            <Button Content="TEST ÂM" Tag="FOOD.wav" Click="TestAudio_Click" />
+                            <Button Content="TEST CẢNH BÁO" Tag="Food" Click="TestAlert_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="1" Grid.Column="1" Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1" Padding="18">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Nước" FontSize="16" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppPrimaryBrush}" />
+                                <TextBlock x:Name="WaterPercentText" Text="--%" Foreground="#22D3EE" FontSize="24" FontWeight="SemiBold" LetterSpacing="3.2" />
+                                <TextBlock x:Name="WaterRegionText" Text="Chưa chọn" Foreground="{DynamicResource AppMutedTextBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <CheckBox x:Name="WaterEnabledCheckBox" Grid.Column="1" Content="BẬT CẢNH BÁO" IsChecked="True" VerticalAlignment="Top" />
+                        </Grid>
+                        <TextBox x:Name="WaterThresholdBox" Text="20" />
+                        <Grid ColumnDefinitions="Auto,90,*" ColumnSpacing="8">
+                            <CheckBox x:Name="WaterAutoPressCheckBox" Content="TỰ BẤM" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="Phím" Foreground="{DynamicResource AppMutedTextBrush}" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="2" x:Name="WaterAutoPressKeyBox" Text="D3" />
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <TextBlock Text="Cooldown (ms)" Foreground="{DynamicResource AppMutedTextBrush}" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="1" x:Name="WaterAutoPressCooldownBox" Text="9000" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="XEM VÙNG" Tag="Water" Click="PreviewRegion_Click" />
+                            <Button Content="TEST ÂM" Tag="WATER.wav" Click="TestAudio_Click" />
+                            <Button Content="TEST CẢNH BÁO" Tag="Water" Click="TestAlert_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="2" Grid.Column="0" Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1" Padding="18">
+                    <StackPanel Spacing="12">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Oxy" FontSize="16" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppPrimaryBrush}" />
+                            <TextBlock x:Name="OxygenPercentText" Text="--%" Foreground="#7DD3FC" FontSize="24" FontWeight="SemiBold" LetterSpacing="3.2" />
+                            <TextBlock x:Name="OxygenRegionText" Text="Chưa chọn" Foreground="{DynamicResource AppMutedTextBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="XEM VÙNG" Tag="Oxygen" Click="PreviewRegion_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="2" Grid.Column="1" Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1" Padding="18">
+                    <StackPanel Spacing="12">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Stress" FontSize="16" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppPrimaryBrush}" />
+                            <TextBlock x:Name="StressPercentText" Text="--%" Foreground="#C084FC" FontSize="24" FontWeight="SemiBold" LetterSpacing="3.2" />
+                            <TextBlock x:Name="StressRegionText" Text="Chưa chọn" Foreground="{DynamicResource AppMutedTextBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="XEM VÙNG" Tag="Stress" Click="PreviewRegion_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="3" Grid.Column="0" Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1" Padding="18">
+                    <StackPanel Spacing="12">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Sức khoẻ" FontSize="16" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppPrimaryBrush}" />
+                            <TextBlock x:Name="BodyHealthPercentText" Text="--%" Foreground="#4ADE80" FontSize="24" FontWeight="SemiBold" LetterSpacing="3.2" />
+                            <TextBlock x:Name="BodyHealthRegionText" Text="Chưa chọn" Foreground="{DynamicResource AppMutedTextBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="XEM VÙNG" Tag="BodyHealth" Click="PreviewRegion_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1" Padding="18">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Âm thanh và overlay" FontSize="16" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppPrimaryBrush}" />
+                    <CheckBox x:Name="ShowHudOverlayCheckBox"
+                              Content="HIỂN THỊ % VÀ VIỀN CẢNH BÁO TRÊN HUD"
+                              IsChecked="True" />
+
+                    <Grid ColumnDefinitions="150,*,60" ColumnSpacing="10">
+                        <TextBlock Grid.Column="0" Text="Âm lượng cảnh báo" Foreground="{DynamicResource AppMutedTextBrush}" VerticalAlignment="Center" />
+                        <Slider x:Name="AlertVolumeSlider" Grid.Column="1" Minimum="0" Maximum="100" Value="100" TickFrequency="10" IsSnapToTickEnabled="False" ValueChanged="AlertVolumeSlider_ValueChanged" />
+                        <TextBlock x:Name="AlertVolumeText" Grid.Column="2" Text="100%" Foreground="{DynamicResource AppTextBrush}" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="150,*,Auto" ColumnSpacing="10">
+                        <TextBlock Grid.Column="0" Text="Thiết bị âm thanh" Foreground="{DynamicResource AppMutedTextBrush}" VerticalAlignment="Center" />
+                        <ComboBox x:Name="AlertAudioDeviceComboBox" Grid.Column="1" SelectionChanged="AlertAudioDeviceComboBox_SelectionChanged" />
+                        <Button Grid.Column="2" Content="LÀM MỚI" Click="RefreshAudioDevices_Click" />
+                    </Grid>
+
+
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="12">
+                        <StackPanel Grid.Row="0" Grid.Column="0" Spacing="6">
+                            <TextBlock Text="Cỡ chữ tag %" Foreground="{DynamicResource AppMutedTextBrush}" />
+                            <TextBox x:Name="OverlayFontSizeBox" Text="11" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="0" Grid.Column="1" Spacing="6">
+                            <TextBlock Text="Kiểu nháy cảnh báo" Foreground="{DynamicResource AppMutedTextBrush}" />
+                            <ComboBox x:Name="AlertPulsePresetComboBox" SelectedIndex="1">
+                                <ComboBoxItem Content="Nhẹ" Tag="SOFT" />
+                                <ComboBoxItem Content="Chiến thuật" Tag="TACTICAL" />
+                                <ComboBoxItem Content="Chớp nhanh" Tag="STROBE" />
+                                <ComboBoxItem Content="Nhịp thở" Tag="BREATHING" />
+                                <ComboBoxItem Content="Nháy đôi" Tag="DOUBLE TAP" />
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="0" Spacing="6">
+                            <TextBlock Text="Số lần lặp âm cảnh báo" Foreground="{DynamicResource AppMutedTextBrush}" />
+                            <ComboBox x:Name="AlertRepeatCountComboBox" SelectedIndex="2">
+                                <ComboBoxItem Content="1 lan" Tag="1" />
+                                <ComboBoxItem Content="2 lan" Tag="2" />
+                                <ComboBoxItem Content="3 lan" Tag="3" />
+                                <ComboBoxItem Content="4 lan" Tag="4" />
+                                <ComboBoxItem Content="5 lan" Tag="5" />
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="1" Spacing="6">
+                            <TextBlock Text="Chu kỳ quét HUD (ms)" Foreground="{DynamicResource AppMutedTextBrush}" />
+                            <TextBox x:Name="ScanIntervalBox" Text="120" Watermark="50 - 2000 ms" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="" Foreground="{DynamicResource AppMutedTextBrush}" FontSize="12" TextWrapping="Wrap" />
+
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

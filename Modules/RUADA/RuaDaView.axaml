@@ -1,0 +1,205 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LQAUTO.Modules.RuaDa.RuaDaView"
+             Focusable="True">
+    <Grid Background="Transparent">
+        <ScrollViewer Background="Transparent">
+            <StackPanel Margin="18" Spacing="16">
+                <Border Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1" CornerRadius="4" Padding="18">
+                <Grid ColumnDefinitions="5,*" ColumnSpacing="14">
+                    <Border Background="#F97316" CornerRadius="2"/>
+                    <StackPanel Grid.Column="1" Spacing="3">
+                        <TextBlock Text="TỰ ĐỘNG THEO CHU KỲ" FontSize="10" FontWeight="SemiBold" LetterSpacing="2" Foreground="#F97316"/>
+                        <Grid ColumnDefinitions="Auto,12,*" VerticalAlignment="Center">
+                            <TextBlock Text="RỬA ĐÁ" FontSize="25" FontWeight="SemiBold" LetterSpacing="4" Foreground="{DynamicResource AppTextBrush}" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="TRẠNG THÁI TÁC VỤ" FontSize="11" LetterSpacing="1.8" Foreground="{DynamicResource AppMutedTextBrush}" />
+                            <TextBlock Text="//" FontSize="11" Foreground="{DynamicResource AppPrimaryBrush}" Opacity="0.7" />
+                            <TextBlock x:Name="StatusText" Text="TẮT" FontSize="12" FontWeight="SemiBold" LetterSpacing="1.4" Foreground="{DynamicResource AppMutedTextBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                </Grid>
+                </Border>
+
+                <Grid ColumnDefinitions="*" ColumnSpacing="18">
+                    <Grid IsVisible="False">
+                        <Border Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppPrimaryBrush}" BorderThickness="1" CornerRadius="0" Padding="18" />
+                        <Border HorizontalAlignment="Left" VerticalAlignment="Top" Width="42" Height="42" BorderBrush="{DynamicResource AppPrimaryBrush}" BorderThickness="2,2,0,0" IsHitTestVisible="False" />
+                        <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="42" Height="42" BorderBrush="{DynamicResource AppPrimaryBrush}" BorderThickness="0,0,2,2" IsHitTestVisible="False" />
+                        <StackPanel Margin="18" Spacing="14">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="PHÍM TẮT BẬT/TẮT" FontSize="17" FontWeight="SemiBold" LetterSpacing="2.2" Foreground="{DynamicResource AppPrimaryBrush}" />
+                                    <TextBlock Text="PHÍM TẮT TOÀN CỤC" FontSize="10" FontWeight="SemiBold" LetterSpacing="2" Foreground="{DynamicResource AppMutedTextBrush}" />
+                                </StackPanel>
+                                <Grid Grid.Column="1" Width="86" Height="18" VerticalAlignment="Top">
+                                    <Border Height="2" Background="{DynamicResource AppPrimaryBrush}" VerticalAlignment="Top" />
+                                    <Border Width="18" Height="2" Background="{DynamicResource AppPrimaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+                                </Grid>
+                            </Grid>
+
+                            <Border Background="#070A08" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1" CornerRadius="0" Padding="14,12">
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,8,Auto">
+                                    <TextBlock Text="PHÍM HIỆN TẠI" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.9" Foreground="{DynamicResource AppMutedTextBrush}" />
+                                    <TextBlock Grid.Column="1" Text="SẴN SÀNG" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.5" Foreground="{DynamicResource AppPrimaryBrush}" Opacity="0.82" />
+                                    <Border Grid.Row="2" Grid.ColumnSpan="2" Background="{DynamicResource AppControlBrush}" BorderBrush="{DynamicResource AppPrimaryBrush}" BorderThickness="1" Padding="14,10" MinHeight="48" CornerRadius="0">
+                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                            <TextBlock Text="▰" FontSize="14" Foreground="{DynamicResource AppPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                            <TextBlock x:Name="HotkeyText" Grid.Column="1" Text="SHIFT + E" FontSize="19" FontWeight="SemiBold" LetterSpacing="2.6" Foreground="{DynamicResource AppTextBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Text="PHÍM" FontSize="11" LetterSpacing="1.8" Foreground="{DynamicResource AppMutedTextBrush}" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+                            </Border>
+
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                                <Border Background="#060906" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" Padding="12,10" CornerRadius="0">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Text="CHẾ ĐỘ GHI PHÍM" FontSize="11" FontWeight="SemiBold" LetterSpacing="2" Foreground="{DynamicResource AppPrimaryBrush}" />
+                                        <TextBlock Text="Bấm GHI PHÍM rồi nhấn phím hoặc cụm phím muốn dùng." Foreground="{DynamicResource AppMutedTextBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                                <Button x:Name="RecordButton" Grid.Column="1" Content="GHI PHÍM" MinWidth="116" Height="48" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="Record_Click" />
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Grid.Column="0">
+                        <Border Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppPrimaryBrush}" BorderThickness="1" CornerRadius="0" Padding="18" />
+                        <Border HorizontalAlignment="Left" VerticalAlignment="Top" Width="42" Height="42" BorderBrush="{DynamicResource AppPrimaryBrush}" BorderThickness="2,2,0,0" IsHitTestVisible="False" />
+                        <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="42" Height="42" BorderBrush="{DynamicResource AppPrimaryBrush}" BorderThickness="0,0,2,2" IsHitTestVisible="False" />
+                        <StackPanel Margin="18" Spacing="14">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="TỰ BẤM E" FontSize="17" FontWeight="SemiBold" LetterSpacing="2.2" Foreground="{DynamicResource AppPrimaryBrush}" />
+                                    <TextBlock Text="TỰ ĐỔI KHOẢNG CHỜ" FontSize="10" FontWeight="SemiBold" LetterSpacing="2" Foreground="{DynamicResource AppMutedTextBrush}" />
+                                </StackPanel>
+                                <Grid Grid.Column="1" Width="76" Height="18" VerticalAlignment="Top">
+                                    <Border Height="2" Background="{DynamicResource AppPrimaryBrush}" VerticalAlignment="Top" />
+                                    <Border Width="18" Height="2" Background="{DynamicResource AppPrimaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+                                </Grid>
+                            </Grid>
+
+                            <Border Background="#070A08" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1" CornerRadius="0" Padding="14,12">
+                                <StackPanel Spacing="11">
+                                    <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="12">
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="CHỜ TỐI THIỂU" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppMutedTextBrush}" />
+                                            <TextBox x:Name="MinDelayTextBox" Text="17" Height="42" Watermark="17" />
+                                        </StackPanel>
+                                        <Border Grid.Column="1" Width="1" Background="{DynamicResource AppDividerBrush}" />
+                                        <StackPanel Grid.Column="2" Spacing="6">
+                                            <TextBlock Text="CHỜ TỐI ĐA" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppMutedTextBrush}" />
+                                            <TextBox x:Name="MaxDelayTextBox" Text="23" Height="42" Watermark="23" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Text="Đơn vị: giây • Tool sẽ random delay sau mỗi lần bấm E" FontSize="12" Foreground="{DynamicResource AppMutedTextBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="#070A08" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1" CornerRadius="0" Padding="14,12" IsVisible="False">
+                                <StackPanel Spacing="9">
+                                    <TextBlock Text="Overlay đếm ngược được quản lý trong module OVERLAY" Foreground="{DynamicResource AppMutedTextBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="#070A08" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1" CornerRadius="0" Padding="14,12">
+                                <StackPanel Spacing="8">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="ÂM BÁO KHI DỪNG" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppMutedTextBrush}" />
+                                            <TextBlock Text="Âm thanh phát khi module RỬA ĐÁ tắt" FontSize="12" Foreground="{DynamicResource AppMutedTextBrush}" />
+                                        </StackPanel>
+                                        <Button x:Name="ReloadSoundsButton" Grid.Column="1" Content="TẢI LẠI" MinWidth="78" Height="32" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="ReloadSounds_Click" />
+                                    </Grid>
+                                    <ComboBox x:Name="StopSoundComboBox" Height="38" HorizontalAlignment="Stretch" />
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="6">
+                                        <TextBlock Text="NGƯỠNG NHẬN DIỆN TẮT" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppMutedTextBrush}" />
+                                        <TextBlock x:Name="StopThresholdText" Grid.Column="1" Text="99%" Foreground="{DynamicResource AppPrimaryBrush}" />
+                                        <Slider x:Name="StopThresholdSlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="50" Maximum="99.9" Value="99" TickFrequency="1" IsSnapToTickEnabled="False" ValueChanged="StopThresholdSlider_ValueChanged" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+                                        <TextBlock x:Name="StopOcrRegionText" Text="Vùng OCR LỖI: tự động" Foreground="{DynamicResource AppMutedTextBrush}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                        <Button Grid.Column="1" Content="CHỌN VÙNG" MinWidth="92" Height="32" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="SelectStopOcrRegion_Click" />
+                                        <Button Grid.Column="2" Content="XEM" MinWidth="58" Height="32" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="PreviewStopOcrRegion_Click" />
+                                        <Button Grid.Column="3" Content="XOÁ" MinWidth="58" Height="32" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="ClearStopOcrRegion_Click" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{DynamicResource AppCardAltBrush}" BorderBrush="#2E3514" BorderThickness="1" CornerRadius="0" Padding="14">
+                                <StackPanel Spacing="12">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Spacing="3">
+                                            <TextBlock Text="ĐẾM NGƯỢC" FontSize="12" FontWeight="SemiBold" LetterSpacing="2.6" Foreground="{DynamicResource AppPrimaryBrush}" />
+                                            <TextBlock x:Name="LoopInfoText" Text="Chưa chạy" Foreground="{DynamicResource AppMutedTextBrush}" TextWrapping="Wrap" />
+                                            <TextBlock x:Name="ScanMatchText" Text="KHỚP --%" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.6" Foreground="{DynamicResource AppPrimaryBrush}" />
+                                        </StackPanel>
+                                        <Border Grid.Column="1" Width="116" Background="#050805" BorderBrush="{DynamicResource AppPrimaryBrush}" BorderThickness="1" CornerRadius="0" Padding="12,7" VerticalAlignment="Top">
+                                            <TextBlock x:Name="CountdownText" Text="--.-s" FontSize="20" FontWeight="SemiBold" LetterSpacing="1.9" Foreground="{DynamicResource AppPrimaryBrush}" HorizontalAlignment="Center" />
+                                        </Border>
+                                    </Grid>
+
+                                    <Grid RowDefinitions="Auto,4,Auto">
+                                        <Grid ColumnDefinitions="*,*,*,*,*,*,*,*" Height="8" Opacity="0.38">
+                                            <Border Grid.Column="0" Background="{DynamicResource AppPrimaryBrush}" Margin="0,0,8,0" />
+                                            <Border Grid.Column="1" Background="{DynamicResource AppBorderBrush}" Margin="0,0,8,0" />
+                                            <Border Grid.Column="2" Background="{DynamicResource AppPrimaryBrush}" Margin="0,0,8,0" />
+                                            <Border Grid.Column="3" Background="{DynamicResource AppBorderBrush}" Margin="0,0,8,0" />
+                                            <Border Grid.Column="4" Background="{DynamicResource AppPrimaryBrush}" Margin="0,0,8,0" />
+                                            <Border Grid.Column="5" Background="{DynamicResource AppBorderBrush}" Margin="0,0,8,0" />
+                                            <Border Grid.Column="6" Background="{DynamicResource AppPrimaryBrush}" Margin="0,0,8,0" />
+                                            <Border Grid.Column="7" Background="{DynamicResource AppBorderBrush}" />
+                                        </Grid>
+
+                                        <Border x:Name="CountdownTrack"
+                                                Grid.Row="2"
+                                                Height="20"
+                                                Background="#050805"
+                                                BorderBrush="#34401B"
+                                                BorderThickness="1"
+                                                CornerRadius="0"
+                                                ClipToBounds="True">
+                                            <Grid>
+                                                <Border x:Name="CountdownFill"
+                                                        HorizontalAlignment="Stretch"
+                                                        CornerRadius="0"
+                                                        Opacity="0.95"
+                                                        RenderTransformOrigin="0,0.5">
+                                                    <Border.RenderTransform>
+                                                        <ScaleTransform ScaleX="0" ScaleY="1" />
+                                                    </Border.RenderTransform>
+                                                    <Border.Background>
+                                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                                                            <GradientStop Color="#40450F" Offset="0"/>
+                                                            <GradientStop Color="#D6C52F" Offset="0.72"/>
+                                                            <GradientStop Color="#FFF8A8" Offset="1"/>
+                                                        </LinearGradientBrush>
+                                                    </Border.Background>
+                                                </Border>
+                                                <Grid ColumnDefinitions="*,*,*,*,*,*,*,*" IsHitTestVisible="False" Opacity="0.22">
+                                                    <Border Grid.Column="1" Width="1" Background="#FFFFFF" HorizontalAlignment="Left" />
+                                                    <Border Grid.Column="2" Width="1" Background="#FFFFFF" HorizontalAlignment="Left" />
+                                                    <Border Grid.Column="3" Width="1" Background="#FFFFFF" HorizontalAlignment="Left" />
+                                                    <Border Grid.Column="4" Width="1" Background="#FFFFFF" HorizontalAlignment="Left" />
+                                                    <Border Grid.Column="5" Width="1" Background="#FFFFFF" HorizontalAlignment="Left" />
+                                                    <Border Grid.Column="6" Width="1" Background="#FFFFFF" HorizontalAlignment="Left" />
+                                                    <Border Grid.Column="7" Width="1" Background="#FFFFFF" HorizontalAlignment="Left" />
+                                                </Grid>
+                                                <Border Height="1" VerticalAlignment="Top" Margin="7,3" Background="#FFFFFF" Opacity="0.14" IsHitTestVisible="False" />
+                                            </Grid>
+                                        </Border>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+
+                <Border Height="1" Background="{DynamicResource AppDividerBrush}" Margin="0,2,0,0" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

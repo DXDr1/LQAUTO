@@ -1,0 +1,35 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LQAUTO.Modules.CauCa.RegionSelectorWindow"
+        WindowDecorations="None"
+        WindowStartupLocation="Manual"
+        Topmost="True"
+        Background="#66000000"
+        CanResize="False"
+        Width="100"
+        Height="100"
+        ShowInTaskbar="False"
+        KeyDown="Window_KeyDown">
+
+    <Canvas x:Name="RootCanvas"
+            Background="#66000000"
+            PointerPressed="RootCanvas_PointerPressed"
+            PointerMoved="RootCanvas_PointerMoved"
+            PointerReleased="RootCanvas_PointerReleased">
+
+        <TextBlock Text="Kéo chuột để chọn vùng - Nhấn ESC để huỷ"
+           Canvas.Left="20"
+           Canvas.Top="20"
+           Foreground="White"
+           FontSize="18"
+           FontWeight="Bold" />
+
+        <Border x:Name="SelectionBorder"
+                IsVisible="False"
+                BorderBrush="Red"
+                BorderThickness="2"
+                Background="#22FF0000" />
+
+    </Canvas>
+
+</Window>

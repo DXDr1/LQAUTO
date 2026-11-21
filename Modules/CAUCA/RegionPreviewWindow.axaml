@@ -1,0 +1,22 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LQAUTO.Modules.CauCa.RegionPreviewWindow"
+        WindowDecorations="None"
+        WindowStartupLocation="Manual"
+        Topmost="True"
+        ShowActivated="False"
+        Background="Transparent"
+        CanResize="False"
+        ShowInTaskbar="False"
+        KeyDown="Window_KeyDown">
+
+    <Canvas Background="Transparent">
+
+        <Polygon x:Name="PreviewPolygon"
+                 Stroke="Red"
+                 StrokeThickness="3"
+                 Fill="#22FF0000" />
+
+    </Canvas>
+
+</Window>

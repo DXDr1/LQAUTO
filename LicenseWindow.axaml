@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LQAUTO.LicenseWindow"
+        Title="LQAUTO - Tài khoản"
+        Width="560" Height="500" CanResize="False"
+        Background="{DynamicResource AppBackgroundBrush}">
+    <Border Margin="1" Padding="30" Background="{DynamicResource AppPanelBrush}" BorderBrush="{DynamicResource AppPrimaryBrush}" BorderThickness="1">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" RowSpacing="16">
+            <StackPanel Grid.Row="0" Spacing="5">
+                <TextBlock Text="LQAUTO // XÁC THỰC" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource AppPrimaryBrush}" LetterSpacing="2"/>
+                <TextBlock Text="Xác thực bằng username và mã máy đã được quản trị viên xác nhận." Foreground="{DynamicResource AppMutedTextBrush}" TextWrapping="Wrap"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Spacing="6">
+                <TextBlock Text="USERNAME" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AppMutedTextBrush}"/>
+                <TextBox x:Name="UsernameBox" Height="42" PlaceholderText="a-z, 0-9 hoặc _"/>
+            </StackPanel>
+
+            <Border Grid.Row="2" Padding="12" Background="{DynamicResource AppCardAltBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1">
+                <StackPanel Spacing="5">
+                    <TextBlock Text="MÃ MÁY" FontSize="11" Foreground="{DynamicResource AppMutedTextBrush}"/>
+                    <TextBlock x:Name="MachineIdText" FontFamily="Consolas" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource AppTextBrush}"/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Grid.Row="3" x:Name="StatusText" Foreground="{DynamicResource AppMutedTextBrush}" TextWrapping="Wrap" MinHeight="45"/>
+
+            <Border Grid.Row="4" Padding="12" Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1">
+                <TextBlock Text="Tài khoản mới sẽ ở trạng thái CHỜ DUYỆT. Sau khi admin xác nhận, quay lại đây và nhấn ĐĂNG NHẬP." Foreground="{DynamicResource AppMutedTextBrush}" TextWrapping="Wrap" FontSize="12"/>
+            </Border>
+
+            <Grid Grid.Row="5" ColumnDefinitions="*,*,Auto" ColumnSpacing="10">
+                <Button x:Name="RegisterButton" Content="ĐĂNG KÝ" Height="42" Click="Register_Click"/>
+                <Button x:Name="LoginButton" Grid.Column="1" Content="ĐĂNG NHẬP" Height="42" Click="Login_Click"/>
+                <Button Grid.Column="2" Content="THOÁT" Width="82" Height="42" Click="Exit_Click"/>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

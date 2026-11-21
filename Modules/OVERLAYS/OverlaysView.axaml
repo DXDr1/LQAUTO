@@ -1,0 +1,299 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LQAUTO.Modules.Overlays.OverlaysView">
+    <UserControl.Styles>
+        <Style Selector="Button.overlayCardButton">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <Setter Property="MinHeight" Value="104" />
+            <Setter Property="Height" Value="104" />
+            <Setter Property="MaxHeight" Value="104" />
+            <Setter Property="MinWidth" Value="0" />
+        </Style>
+        <Style Selector="Button.overlayCardButton:pointerover">
+            <Setter Property="Opacity" Value="0.95" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer Background="Transparent">
+        <StackPanel Margin="16" Spacing="14">
+            <Border Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1" CornerRadius="4" Padding="18">
+            <Grid ColumnDefinitions="5,*,Auto" ColumnSpacing="14">
+                <Border Background="#49D6D6" CornerRadius="2"/>
+                <StackPanel Grid.Column="1" Spacing="3">
+                    <TextBlock Text="HIỂN THỊ TRÊN MÀN HÌNH" FontSize="10" FontWeight="SemiBold" LetterSpacing="2" Foreground="#49D6D6"/>
+                    <TextBlock Text="HIỂN THỊ" FontSize="25" FontWeight="SemiBold" LetterSpacing="3.2" Foreground="{DynamicResource AppTextBrush}" />
+                    <TextBlock x:Name="StatusText" Text="TẮT" Foreground="{DynamicResource AppMutedTextBrush}" FontSize="13" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Button x:Name="PowerButton" Content="BẬT" MinWidth="96" Height="36" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="PowerButton_Click" />
+                </StackPanel>
+            </Grid>
+            </Border>
+
+            <Border Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1" Padding="18">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="ĐIỀU KHIỂN HIỂN THỊ" FontSize="17" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppPrimaryBrush}" />
+
+                    <Grid ColumnDefinitions="1*,1*" RowDefinitions="104" ColumnSpacing="10" HorizontalAlignment="Stretch">
+                        <Button x:Name="ClockCardButton" IsVisible="False" Classes="overlayCardButton" Grid.Row="0" Grid.Column="0" HorizontalAlignment="Stretch" Click="ClockCard_Click">
+                            <Border x:Name="ClockCard" Height="104" Background="#040605" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1">
+                                <Grid RowDefinitions="6,*,28">
+                                    <Grid Height="6">
+                                        <Rectangle Fill="#090D08" />
+                                        <Rectangle x:Name="ClockLamp" Height="2" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="12,0" Fill="{DynamicResource AppPrimaryBrush}" Opacity="0.24" />
+                                        <Rectangle Height="1" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Fill="{DynamicResource AppDividerBrush}" Opacity="0.65" />
+                                    </Grid>
+                                    <Grid Grid.Row="1" RowDefinitions="Auto,*" Margin="12,9,12,2">
+                                        <TextBlock Text="ĐỒNG HỒ" FontSize="13" FontWeight="SemiBold" LetterSpacing="1.2" TextAlignment="Center" HorizontalAlignment="Stretch" />
+                                        <Viewbox Grid.Row="1" Width="32" Height="26" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Canvas Width="32" Height="26">
+                                                <Ellipse Width="20" Height="20" Canvas.Left="6" Canvas.Top="3" Stroke="{DynamicResource AppMutedTextBrush}" StrokeThickness="2" Fill="Transparent"/>
+                                                <Line StartPoint="16,13" EndPoint="16,7" Stroke="{DynamicResource AppMutedTextBrush}" StrokeThickness="2"/>
+                                                <Line StartPoint="16,13" EndPoint="22,13" Stroke="{DynamicResource AppMutedTextBrush}" StrokeThickness="2"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Grid>
+                                    <Border x:Name="ClockTag" Grid.Row="2" Height="20" Margin="12,0,12,7" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1">
+                                        <TextBlock x:Name="ClockStateText" Text="SẴN SÀNG" FontSize="9" FontWeight="Black" LetterSpacing="1.0" Foreground="{DynamicResource AppMutedTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </Button>
+
+                        <Button x:Name="CanhBaoCardButton" IsVisible="False" Classes="overlayCardButton" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch" Click="CanhBaoCard_Click">
+                            <Border x:Name="CanhBaoCard" Height="104" Background="#040605" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1">
+                                <Grid RowDefinitions="6,*,28">
+                                    <Grid Height="6">
+                                        <Rectangle Fill="#090D08" />
+                                        <Rectangle x:Name="CanhBaoLamp" Height="2" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="12,0" Fill="{DynamicResource AppPrimaryBrush}" Opacity="0.24" />
+                                        <Rectangle Height="1" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Fill="{DynamicResource AppDividerBrush}" Opacity="0.65" />
+                                    </Grid>
+                                    <Grid Grid.Row="1" RowDefinitions="Auto,*" Margin="12,9,12,2">
+                                        <TextBlock Text="CẢNH BÁO" FontSize="13" FontWeight="SemiBold" LetterSpacing="1.2" TextAlignment="Center" HorizontalAlignment="Stretch" />
+                                        <Viewbox Grid.Row="1" Width="32" Height="26" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Canvas Width="32" Height="26">
+                                                <Polygon Points="16,2 30,23 2,23" Stroke="{DynamicResource AppMutedTextBrush}" StrokeThickness="2" Fill="Transparent"/>
+                                                <Rectangle Width="3" Height="9" Canvas.Left="14.5" Canvas.Top="9" Fill="{DynamicResource AppMutedTextBrush}"/>
+                                                <Rectangle Width="3" Height="3" Canvas.Left="14.5" Canvas.Top="20" Fill="{DynamicResource AppMutedTextBrush}"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Grid>
+                                    <Border x:Name="CanhBaoTag" Grid.Row="2" Height="20" Margin="12,0,12,7" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1">
+                                        <TextBlock x:Name="CanhBaoStateText" Text="SẴN SÀNG" FontSize="9" FontWeight="Black" LetterSpacing="1.0" Foreground="{DynamicResource AppMutedTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </Button>
+
+                        <Button x:Name="RuaDaCardButton" IsVisible="False" Classes="overlayCardButton" Grid.Row="0" Grid.Column="0" HorizontalAlignment="Stretch" Click="RuaDaCard_Click">
+                            <Border x:Name="RuaDaCard" Height="104" Background="#040605" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1">
+                                <Grid RowDefinitions="6,*,28">
+                                    <Grid Height="6">
+                                        <Rectangle Fill="#090D08" />
+                                        <Rectangle x:Name="RuaDaLamp" Height="2" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="12,0" Fill="{DynamicResource AppPrimaryBrush}" Opacity="0.24" />
+                                        <Rectangle Height="1" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Fill="{DynamicResource AppDividerBrush}" Opacity="0.65" />
+                                    </Grid>
+                                    <Grid Grid.Row="1" RowDefinitions="Auto,*" Margin="12,9,12,2">
+                                        <TextBlock Text="RỬA ĐÁ" FontSize="13" FontWeight="SemiBold" LetterSpacing="1.2" TextAlignment="Center" HorizontalAlignment="Stretch" />
+                                        <Viewbox Grid.Row="1" Width="32" Height="26" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Canvas Width="32" Height="26">
+                                                <Rectangle Width="24" Height="8" Canvas.Left="4" Canvas.Top="9" Stroke="{DynamicResource AppMutedTextBrush}" StrokeThickness="2" Fill="Transparent"/>
+                                                <Rectangle Width="12" Height="4" Canvas.Left="7" Canvas.Top="11" Fill="#FFC857" Opacity="0.9"/>
+                                                <Line StartPoint="4,21" EndPoint="28,21" Stroke="{DynamicResource AppMutedTextBrush}" StrokeThickness="2" Opacity="0.55"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Grid>
+                                    <Border x:Name="RuaDaTag" Grid.Row="2" Height="20" Margin="12,0,12,7" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1">
+                                        <TextBlock x:Name="RuaDaStateText" Text="SẴN SÀNG" FontSize="9" FontWeight="Black" LetterSpacing="1.0" Foreground="{DynamicResource AppMutedTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </Button>
+
+                        <Button x:Name="HudCardButton" IsVisible="False" Classes="overlayCardButton" Grid.Row="0" Grid.Column="0" HorizontalAlignment="Stretch" Click="HudCard_Click">
+                            <Border x:Name="HudCard" Height="104" Background="#040605" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1">
+                                <Grid RowDefinitions="6,*,28">
+                                    <Grid Height="6">
+                                        <Rectangle Fill="#090D08" />
+                                        <Rectangle x:Name="HudLamp" Height="2" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="12,0" Fill="{DynamicResource AppPrimaryBrush}" Opacity="0.24" />
+                                        <Rectangle Height="1" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Fill="{DynamicResource AppDividerBrush}" Opacity="0.65" />
+                                    </Grid>
+                                    <Grid Grid.Row="1" RowDefinitions="Auto,*" Margin="12,9,12,2">
+                                        <TextBlock Text="HUD" FontSize="13" FontWeight="SemiBold" LetterSpacing="1.2" TextAlignment="Center" HorizontalAlignment="Stretch" />
+                                        <Viewbox Grid.Row="1" Width="32" Height="26" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Canvas Width="32" Height="26">
+                                                <Rectangle Width="24" Height="16" Canvas.Left="4" Canvas.Top="5" Stroke="{DynamicResource AppMutedTextBrush}" StrokeThickness="2" Fill="Transparent"/>
+                                                <Rectangle Width="5" Height="9" Canvas.Left="8" Canvas.Top="11" Fill="{DynamicResource AppMutedTextBrush}" Opacity="0.75"/>
+                                                <Rectangle Width="5" Height="13" Canvas.Left="14" Canvas.Top="7" Fill="{DynamicResource AppMutedTextBrush}" Opacity="0.75"/>
+                                                <Rectangle Width="5" Height="6" Canvas.Left="20" Canvas.Top="14" Fill="{DynamicResource AppMutedTextBrush}" Opacity="0.75"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Grid>
+                                    <Border x:Name="HudTag" Grid.Row="2" Height="20" Margin="12,0,12,7" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1">
+                                        <TextBlock x:Name="HudStateText" Text="SẴN SÀNG" FontSize="9" FontWeight="Black" LetterSpacing="1.0" Foreground="{DynamicResource AppMutedTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </Button>
+
+                        <Button x:Name="MayTinhCardButton" Classes="overlayCardButton" Grid.Row="0" Grid.Column="0" HorizontalAlignment="Stretch" Click="MayTinhCard_Click">
+                            <Border x:Name="MayTinhCard" Height="104" Background="#040605" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1">
+                                <Grid RowDefinitions="6,*,28">
+                                    <Grid Height="6">
+                                        <Rectangle Fill="#090D08" />
+                                        <Rectangle x:Name="MayTinhLamp" Height="2" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="12,0" Fill="{DynamicResource AppPrimaryBrush}" Opacity="0.24" />
+                                        <Rectangle Height="1" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Fill="{DynamicResource AppDividerBrush}" Opacity="0.65" />
+                                    </Grid>
+                                    <Grid Grid.Row="1" RowDefinitions="Auto,*" Margin="12,9,12,2">
+                                        <TextBlock Text="MÁY TÍNH" FontSize="13" FontWeight="SemiBold" LetterSpacing="1.2" TextAlignment="Center" HorizontalAlignment="Stretch" />
+                                        <Viewbox Grid.Row="1" Width="32" Height="26" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Canvas Width="32" Height="26">
+                                                <Rectangle Width="24" Height="16" Canvas.Left="4" Canvas.Top="5" Stroke="{DynamicResource AppMutedTextBrush}" StrokeThickness="2" Fill="Transparent"/>
+                                                <Line StartPoint="8,10" EndPoint="24,10" Stroke="{DynamicResource AppMutedTextBrush}" StrokeThickness="2"/>
+                                                <Line StartPoint="8,15" EndPoint="20,15" Stroke="{DynamicResource AppMutedTextBrush}" StrokeThickness="2"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Grid>
+                                    <Border x:Name="MayTinhTag" Grid.Row="2" Height="20" Margin="12,0,12,7" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1">
+                                        <TextBlock x:Name="MayTinhStateText" Text="SẴN SÀNG" FontSize="9" FontWeight="Black" LetterSpacing="1.0" Foreground="{DynamicResource AppMutedTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </Button>
+
+                        <Button x:Name="HideCaptureCardButton" Classes="overlayCardButton" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch" Click="HideCaptureCard_Click">
+                            <Border x:Name="HideCaptureCard" Height="104" Background="#031012" BorderBrush="{DynamicResource AppAccentCyanBrush}" BorderThickness="1" CornerRadius="1">
+                                <Grid RowDefinitions="6,*,28">
+                                    <Grid Height="6">
+                                        <Rectangle Fill="#071719" />
+                                        <Rectangle x:Name="HideCaptureLamp" Height="2" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="12,0" Fill="{DynamicResource AppAccentCyanBrush}" Opacity="0.45" />
+                                        <Rectangle Height="1" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Fill="{DynamicResource AppAccentCyanBrush}" Opacity="0.35" />
+                                    </Grid>
+                                    <Grid Grid.Row="1" RowDefinitions="Auto,*" Margin="12,9,12,2">
+                                        <TextBlock Text="ẨN TOÀN BỘ APP" FontSize="13" FontWeight="SemiBold" LetterSpacing="1.2" TextAlignment="Center" HorizontalAlignment="Stretch" Foreground="{DynamicResource AppAccentCyanBrush}" />
+                                        <Viewbox Grid.Row="1" Width="32" Height="26" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Canvas Width="32" Height="26">
+                                                <Rectangle Width="22" Height="14" Canvas.Left="5" Canvas.Top="6" Stroke="{DynamicResource AppMutedTextBrush}" StrokeThickness="2" Fill="Transparent"/>
+                                                <Line StartPoint="6,21" EndPoint="26,5" Stroke="{DynamicResource AppAccentCyanBrush}" StrokeThickness="2"/>
+                                                <Rectangle Width="5" Height="5" Canvas.Left="13.5" Canvas.Top="10.5" Fill="{DynamicResource AppAccentCyanBrush}" Opacity="0.85"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Grid>
+                                    <Border x:Name="HideCaptureTag" Grid.Row="2" Height="20" Margin="12,0,12,7" BorderBrush="{DynamicResource AppAccentCyanBrush}" BorderThickness="1" CornerRadius="1">
+                                        <TextBlock x:Name="HideCaptureStateText" Text="SẴN SÀNG" FontSize="9" FontWeight="Black" LetterSpacing="1.0" Foreground="{DynamicResource AppAccentCyanBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border IsVisible="False" Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1" Padding="18">
+                <StackPanel Spacing="14">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="ĐỒNG HỒ" FontSize="17" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppPrimaryBrush}" />
+                        <TextBlock x:Name="ClockPreviewText" Grid.Column="1" Text="--:--" FontSize="28" FontWeight="SemiBold" Foreground="{DynamicResource AppPrimaryBrush}" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="12">
+                        <StackPanel Grid.Row="0" Grid.Column="0" Spacing="6">
+                            <TextBlock Text="ĐỊNH DẠNG" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AppMutedTextBrush}" />
+                            <ComboBox x:Name="ClockFormatCombo" SelectionChanged="ClockFormatCombo_SelectionChanged" HorizontalAlignment="Stretch">
+                                <ComboBoxItem Content="HH:MM" Tag="NoSeconds" />
+                                <ComboBoxItem Content="HH:MM:SS" Tag="Seconds" />
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Row="0" Grid.Column="1" Spacing="6">
+                            <TextBlock Text="HỆ GIỜ" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AppMutedTextBrush}" />
+                            <ComboBox x:Name="ClockHourModeCombo" SelectionChanged="ClockHourModeCombo_SelectionChanged" HorizontalAlignment="Stretch">
+                                <ComboBoxItem Content="24H" Tag="24" />
+                                <ComboBoxItem Content="12H AM/PM" Tag="12" />
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="0" Spacing="6">
+                            <TextBlock Text="CỠ KHUNG" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AppMutedTextBrush}" />
+                            <Slider x:Name="ClockScaleSlider" Minimum="0.6" Maximum="1.8" ValueChanged="ClockScaleSlider_ValueChanged" />
+                            <TextBlock x:Name="ClockScaleLabel" Text="100%" FontSize="11" Foreground="{DynamicResource AppMutedTextBrush}" HorizontalAlignment="Right" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="1" Spacing="6">
+                            <TextBlock Text="NỀN TRONG" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AppMutedTextBrush}" />
+                            <Slider x:Name="ClockTransparencySlider" Minimum="0" Maximum="1" ValueChanged="ClockTransparencySlider_ValueChanged" />
+                            <TextBlock x:Name="ClockTransparencyLabel" Text="100%" FontSize="11" Foreground="{DynamicResource AppMutedTextBrush}" HorizontalAlignment="Right" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Spacing="6">
+                            <TextBlock Text="KIỂU CHỮ ĐỒNG HỒ" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AppMutedTextBrush}" />
+                            <ComboBox x:Name="ClockFontCombo" SelectionChanged="ClockFontCombo_SelectionChanged" HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Spacing="6">
+                            <TextBlock Text="MÀU FRAME" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AppMutedTextBrush}" />
+                            <Grid ColumnDefinitions="150,*,96,44" ColumnSpacing="10">
+                                <TextBox x:Name="ClockFrameTintText"
+                                         Grid.Column="0"
+                                         Height="38"
+                                         Watermark="#RRGGBB"
+                                         VerticalContentAlignment="Center"
+                                         LostFocus="ClockFrameTintText_LostFocus" />
+                                <Border Grid.Column="1"
+                                        Height="38"
+                                        Background="{DynamicResource AppSurfaceBrush}"
+                                        BorderBrush="{DynamicResource AppDividerBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="1" />
+                                <Button Grid.Column="2"
+                                        Content="CHỌN"
+                                        Height="38"
+                                        HorizontalContentAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        Click="ChooseClockFrameTint_Click" />
+                                <Border x:Name="ClockFrameTintPreviewBox"
+                                        Grid.Column="3"
+                                        Width="38"
+                                        Height="38"
+                                        CornerRadius="1"
+                                        BorderBrush="{DynamicResource AppDividerBrush}"
+                                        BorderThickness="1" />
+                            </Grid>
+                        </StackPanel>
+                        <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Spacing="6">
+                            <TextBlock Text="MÀU CHỮ ĐỒNG HỒ" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AppMutedTextBrush}" />
+                            <Grid ColumnDefinitions="150,*,96,44" ColumnSpacing="10">
+                                <TextBox x:Name="ClockTextTintText"
+                                         Grid.Column="0"
+                                         Height="38"
+                                         PlaceholderText="#RRGGBB"
+                                         VerticalContentAlignment="Center"
+                                         LostFocus="ClockTextTintText_LostFocus" />
+                                <Border Grid.Column="1"
+                                        Height="38"
+                                        Background="{DynamicResource AppSurfaceBrush}"
+                                        BorderBrush="{DynamicResource AppDividerBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="1" />
+                                <Button Grid.Column="2"
+                                        Content="CHỌN"
+                                        Height="38"
+                                        HorizontalContentAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        Click="ChooseClockTextTint_Click" />
+                                <Border x:Name="ClockTextTintPreviewBox"
+                                        Grid.Column="3"
+                                        Width="38"
+                                        Height="38"
+                                        CornerRadius="1"
+                                        BorderBrush="{DynamicResource AppDividerBrush}"
+                                        BorderThickness="1" />
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

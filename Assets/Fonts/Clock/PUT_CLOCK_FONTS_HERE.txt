@@ -1,0 +1,3 @@
+Bỏ font đồng hồ vào folder này (.ttf hoặc .otf).
+Module OVERLAY sẽ tự quét và hiện trong danh sách chọn font.
+Ví dụ: DSEG7Classic-Regular.ttf, DS-Digital.ttf, Digital-7.ttf

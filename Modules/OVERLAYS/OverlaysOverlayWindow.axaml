@@ -1,0 +1,71 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:LQAUTO.Modules.Overlays"
+        x:Class="LQAUTO.Modules.Overlays.OverlaysOverlayWindow"
+        Width="500" Height="106"
+        CanResize="False"
+        ShowInTaskbar="False"
+        SystemDecorations="None"
+        Background="Transparent"
+        Topmost="True"
+        ShowActivated="False">
+    <Canvas x:Name="RootCanvas" Background="Transparent">
+        <local:ClockAlertWingsFrame x:Name="AlertWingsVisual" Width="500" Height="106" IsVisible="False" />
+        <!-- Legacy vector frame stays instantiated for the alert layout only. The HUD itself is now image-layer based. -->
+        <local:MilitaryClockFrame x:Name="FrameVisual" Width="500" Height="106" IsVisible="False" />
+
+        <!-- Image HUD stack, declared from the bottom layer to the top layer. -->
+        <Grid x:Name="ImageHudLayer"
+              Width="500"
+              Height="106"
+              Canvas.Left="0"
+              Canvas.Top="0">
+            <!-- L5: static backgrounds -->
+            <Image x:Name="OuterBackgroundImage" Source="avares://LQAUTO/Assets/HUD/Clock/OUTER BG.png" Stretch="Fill" IsHitTestVisible="False" />
+            <Image x:Name="MainBackgroundImage" Source="avares://LQAUTO/Assets/HUD/Clock/MAIN BG.png" Stretch="Fill" IsHitTestVisible="False" />
+            <Image x:Name="ClockDisplayBackgroundImage" Source="avares://LQAUTO/Assets/HUD/Clock/CLOCK DISPLAY BG.png" Stretch="Fill" IsHitTestVisible="False" />
+            <Image x:Name="CooldownBackgroundImage" Source="avares://LQAUTO/Assets/HUD/Clock/COOLDOWN BG.png" Stretch="Fill" IsHitTestVisible="False" />
+
+            <Grid x:Name="ClockLayer">
+                <TextBlock x:Name="ClockText"
+                           Text="00:00"
+                           FontFamily="DSEG7 Classic, DSEG7Classic, DS-Digital, Digital-7, Quartz, OCR A Extended, Eurostile, Microgramma, Bahnschrift SemiCondensed, Cascadia Mono, Consolas"
+                           FontSize="42"
+                           FontWeight="Light"
+                           TextAlignment="Center"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           LetterSpacing="1.5"
+                           Foreground="#C6CFCA" />
+            </Grid>
+
+            <!-- L4: live cooldown synchronized with the Rua Da module. -->
+            <Grid x:Name="CooldownLayer" IsHitTestVisible="False">
+                <local:RuaDaCooldownBar x:Name="CooldownProgressVisual" />
+            </Grid>
+
+            <!-- L3: FRAME has its own independent color filter. -->
+            <Border x:Name="FrameTint" Background="#C6CFCA" Opacity="1" IsHitTestVisible="False">
+                <Border.OpacityMask>
+                    <ImageBrush Source="avares://LQAUTO/Assets/HUD/Clock/FRAME.png" Stretch="Fill" />
+                </Border.OpacityMask>
+            </Border>
+        </Grid>
+
+        <!-- ID HUD is intentionally independent from the Overlay module power state. -->
+        <Grid x:Name="AlwaysVisibleIdLayer"
+              Width="500"
+              Height="106"
+              Canvas.Left="0"
+              Canvas.Top="0"
+              IsHitTestVisible="False">
+            <!-- L2: original ID background; no color filter. -->
+            <Image x:Name="IdBackgroundImage" Source="avares://LQAUTO/Assets/HUD/Clock/ID BG.png" Stretch="Fill" IsHitTestVisible="False" />
+
+        </Grid>
+
+        <TextBlock x:Name="DateText"
+                   Text=""
+                   IsVisible="False" />
+    </Canvas>
+</Window>

@@ -1,0 +1,16 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LQAUTO.Modules.TamAo.TamAoOverlayWindow"
+        WindowDecorations="None"
+        WindowStartupLocation="Manual"
+        Topmost="True"
+        ShowActivated="False"
+        ShowInTaskbar="False"
+        Background="Transparent"
+        CanResize="False">
+
+    <Canvas x:Name="OverlayCanvas"
+            Background="Transparent"
+            IsHitTestVisible="False" />
+
+</Window>

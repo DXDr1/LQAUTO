@@ -1,0 +1,25 @@
+LQAUTO release flow
+
+1) Build:
+   powershell -ExecutionPolicy Bypass -File .\scripts\pack-release.ps1 -Version 1.2.2
+
+   Output:
+   - Releases\LQAUTO-Setup.exe: full installer for new installs.
+   - Releases\LQAUTO-Patch.zip: ZIP containing only files changed since the previous version.json.
+   - Releases\version.json: update manifest used by the app and by the next release diff.
+
+2) Create GitHub Release with tag:
+   v1.2.2
+
+3) Upload for auto update:
+   Releases\version.json
+   Releases\LQAUTO-Patch.zip
+
+   Keep/upload for new installs:
+   Releases\LQAUTO-Setup.exe
+
+Auto update:
+- App checks https://github.com/DXDr1/LQAUTO/releases/latest/download/version.json before showing UI.
+- If version is newer, app downloads LQAUTO-Patch.zip, verifies/extracts it, exits, copies the changed files into the current install folder, then reopens the app.
+- LQAUTO-Patch.zip contains only files changed compared with the previous manifest.
+- LQAUTO-Setup.exe is only for new installs and is never downloaded by the updater.

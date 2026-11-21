@@ -1,0 +1,198 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LQAUTO.Modules.CauCa.CauCaView"
+             Focusable="True">
+    <UserControl.Styles>
+        <Style Selector="Border.hero">
+            <Setter Property="Background" Value="#121514"/>
+            <Setter Property="BorderBrush" Value="#38403B"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="3"/>
+        </Style>
+        <Style Selector="Border.panel">
+            <Setter Property="Background" Value="{DynamicResource AppCardBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AppDividerBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="Padding" Value="18"/>
+        </Style>
+        <Style Selector="Border.inset">
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AppDividerBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="2"/>
+        </Style>
+        <Style Selector="TextBlock.eyebrow">
+            <Setter Property="Foreground" Value="{DynamicResource AppPrimaryBrush}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="LetterSpacing" Value="2"/>
+        </Style>
+        <Style Selector="TextBlock.sectionTitle">
+            <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="LetterSpacing" Value="1.2"/>
+        </Style>
+        <Style Selector="TextBlock.fieldLabel">
+            <Setter Property="Foreground" Value="{DynamicResource AppMutedTextBrush}"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style Selector="Border.step">
+            <Setter Property="Background" Value="#101312"/>
+            <Setter Property="BorderBrush" Value="#2B312E"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="Padding" Value="12,9"/>
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer Background="Transparent" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="18" Spacing="14">
+            <Border Classes="hero" Padding="20,18">
+                <Grid ColumnDefinitions="5,*,Auto" ColumnSpacing="16">
+                    <Border Background="{DynamicResource AppPrimaryBrush}" CornerRadius="2"/>
+                    <StackPanel Grid.Column="1" Spacing="5">
+                        <TextBlock Classes="eyebrow" Text="TÁC VỤ TỰ ĐỘNG / 04"/>
+                        <TextBlock Text="CÂU CÁ" FontSize="26" FontWeight="SemiBold" LetterSpacing="3.5"
+                                   Foreground="{DynamicResource AppTextBrush}"/>
+                        <TextBlock Text="Theo dõi mũi tên, xử lý phím và xác nhận quăng mồi bằng OCR"
+                                   Foreground="{DynamicResource AppMutedTextBrush}" FontSize="12"/>
+                    </StackPanel>
+                    <Border Grid.Column="2" Classes="inset" Padding="14,9" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="9">
+                            <Ellipse Width="8" Height="8" Fill="{DynamicResource AppPrimaryBrush}" VerticalAlignment="Center"/>
+                            <StackPanel Spacing="1">
+                                <TextBlock Text="TRẠNG THÁI" Classes="eyebrow" FontSize="9"/>
+                                <TextBlock x:Name="StatusText" Text="Sẵn sàng" Foreground="{DynamicResource AppTextBrush}" FontSize="13"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Grid ColumnDefinitions="*,Auto,*,Auto,*,Auto,*,Auto,*" ColumnSpacing="7">
+                <Border Grid.Column="0" Classes="step"><StackPanel Spacing="3"><TextBlock Classes="eyebrow" Text="01"/><TextBlock Text="NHẬN DIỆN" FontSize="11"/></StackPanel></Border>
+                <TextBlock Grid.Column="1" Text="›" Foreground="{DynamicResource AppPrimaryBrush}" FontSize="22" VerticalAlignment="Center"/>
+                <Border Grid.Column="2" Classes="step"><StackPanel Spacing="3"><TextBlock Classes="eyebrow" Text="02"/><TextBlock Text="NHẤN PHÍM" FontSize="11"/></StackPanel></Border>
+                <TextBlock Grid.Column="3" Text="›" Foreground="{DynamicResource AppPrimaryBrush}" FontSize="22" VerticalAlignment="Center"/>
+                <Border Grid.Column="4" Classes="step"><StackPanel Spacing="3"><TextBlock Classes="eyebrow" Text="03"/><TextBlock Text="ĂN / UỐNG" FontSize="11"/></StackPanel></Border>
+                <TextBlock Grid.Column="5" Text="›" Foreground="{DynamicResource AppPrimaryBrush}" FontSize="22" VerticalAlignment="Center"/>
+                <Border Grid.Column="6" Classes="step"><StackPanel Spacing="3"><TextBlock Classes="eyebrow" Text="04"/><TextBlock Text="QUĂNG MỒI" FontSize="11"/></StackPanel></Border>
+                <TextBlock Grid.Column="7" Text="›" Foreground="{DynamicResource AppPrimaryBrush}" FontSize="22" VerticalAlignment="Center"/>
+                <Border Grid.Column="8" Classes="step"><StackPanel Spacing="3"><TextBlock Classes="eyebrow" Text="05"/><TextBlock Text="OCR [E]" FontSize="11"/></StackPanel></Border>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                <Border Grid.Column="0" Classes="panel">
+                    <StackPanel Spacing="12">
+                        <TextBlock Classes="eyebrow" Text="A / VÙNG CHÍNH"/>
+                        <TextBlock Classes="sectionTitle" Text="Nhận diện mũi tên"/>
+                        <Border Classes="inset" Padding="12" MinHeight="48">
+                            <TextBlock x:Name="RegionText" Text="Chưa chọn vùng" Foreground="{DynamicResource AppTextBrush}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                        </Border>
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                            <Button Grid.Column="0" Content="CHỌN" Click="SelectRegion_Click" HorizontalAlignment="Stretch"/>
+                            <Button Grid.Column="1" Content="XEM" Click="TestCapture_Click" HorizontalAlignment="Stretch"/>
+                            <Button Grid.Column="2" Content="XÓA" Click="ClearRegion_Click" HorizontalAlignment="Stretch"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Classes="panel">
+                    <StackPanel Spacing="12">
+                        <TextBlock Classes="eyebrow" Text="B / VÙNG XÁC NHẬN"/>
+                        <TextBlock Classes="sectionTitle" Text="OCR ký tự [E]"/>
+                        <Border Classes="inset" Padding="12" MinHeight="48">
+                            <TextBlock x:Name="CastPromptRegionText" Text="Chưa chọn vùng OCR [E]" Foreground="{DynamicResource AppTextBrush}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                        </Border>
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                            <Button Grid.Column="0" Content="CHỌN" Click="SelectCastPromptRegion_Click" HorizontalAlignment="Stretch"/>
+                            <Button Grid.Column="1" Content="XEM" Click="PreviewCastPromptRegion_Click" HorizontalAlignment="Stretch"/>
+                            <Button Grid.Column="2" Content="XÓA" Click="ClearCastPromptRegion_Click" HorizontalAlignment="Stretch"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Grid ColumnDefinitions="0.9*,1.1*" ColumnSpacing="14">
+                <Border Grid.Column="0" Classes="panel">
+                    <StackPanel Spacing="14">
+                        <TextBlock Classes="eyebrow" Text="ĐIỀU KHIỂN"/>
+                        <TextBlock Classes="sectionTitle" Text="Phím và chu kỳ quét"/>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <StackPanel Grid.Column="0" Spacing="6"><TextBlock Classes="fieldLabel" Text="PHÍM CUỐI"/><TextBox x:Name="FinalKeyBox" Text="E"/></StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="6"><TextBlock Classes="fieldLabel" Text="CHU KỲ QUÉT (MS)"/><TextBox x:Name="ScanIntervalBox" Text="200"/></StackPanel>
+                        </Grid>
+                        <Border Classes="inset" Padding="12">
+                            <StackPanel Spacing="8">
+                                <TextBlock Classes="fieldLabel" Text="ÂM BÁO KHI KHÔNG THẤY [E]"/>
+                                <Grid ColumnDefinitions="*,42,Auto" ColumnSpacing="8">
+                                    <ComboBox x:Name="CastPromptSoundComboBox" Height="38"/>
+                                    <Button Grid.Column="1" Width="42" Height="38" Padding="0" Click="TestCastPromptSound_Click" ToolTip.Tip="Nghe thử âm báo"><TextBlock Text="🔊" FontFamily="Segoe UI Emoji" FontSize="17"/></Button>
+                                    <Button Grid.Column="2" Content="TẢI LẠI" Click="ReloadCastPromptSounds_Click"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                        <Grid IsVisible="False" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBlock x:Name="HotkeyText" Text="SHIFT + F"/>
+                            <Button Grid.Column="1" x:Name="RecordHotkeyButton" Content="GHI PHÍM" Click="RecordHotkey_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Classes="panel">
+                    <StackPanel Spacing="14">
+                        <TextBlock Classes="eyebrow" Text="DUY TRÌ NHÂN VẬT"/>
+                        <TextBlock Classes="sectionTitle" Text="Tự động ăn và uống"/>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <Border Grid.Column="0" Classes="inset" Padding="13">
+                                <StackPanel Spacing="9">
+                                    <CheckBox x:Name="AutoEatCheckBox" Content="TỰ ĐỘNG ĂN" IsChecked="True"/>
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                        <StackPanel Spacing="5"><TextBlock Classes="fieldLabel" Text="PHÍM"/><TextBox x:Name="EatKeyBox" Text="D2"/></StackPanel>
+                                        <StackPanel Grid.Column="1" Spacing="5"><TextBlock Classes="fieldLabel" Text="NGƯỠNG %"/><TextBox x:Name="EatThresholdBox" Text="20"/></StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Classes="inset" Padding="13">
+                                <StackPanel Spacing="9">
+                                    <CheckBox x:Name="AutoDrinkCheckBox" Content="TỰ ĐỘNG UỐNG" IsChecked="True"/>
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                        <StackPanel Spacing="5"><TextBlock Classes="fieldLabel" Text="PHÍM"/><TextBox x:Name="DrinkKeyBox" Text="D3"/></StackPanel>
+                                        <StackPanel Grid.Column="1" Spacing="5"><TextBlock Classes="fieldLabel" Text="NGƯỠNG %"/><TextBox x:Name="DrinkThresholdBox" Text="20"/></StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <StackPanel Spacing="6"><TextBlock Classes="fieldLabel" Text="CHỜ SAU KHI ĂN / UỐNG (MS)"/><TextBox x:Name="ConsumeDelayBox" Text="6000"/></StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Classes="panel">
+                <StackPanel Spacing="14">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <StackPanel Spacing="3"><TextBlock Classes="eyebrow" Text="TINH CHỈNH"/><TextBlock Classes="sectionTitle" Text="Thông số nhận diện"/></StackPanel>
+                        <Border Grid.Column="1" Height="1" Background="{DynamicResource AppDividerBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="NÂNG CAO" Classes="eyebrow" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="0.75*,*,*,*" ColumnSpacing="12">
+                        <StackPanel Grid.Column="0" Spacing="6"><TextBlock Classes="fieldLabel" Text="ĐỘ KHỚP (%)"/><TextBox x:Name="MatchThresholdBox" Text="80"/></StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="6">
+                            <TextBlock Classes="fieldLabel" Text="TRỄ PHÁT HIỆN (MS)"/>
+                            <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="6"><TextBox x:Name="DetectDelayMinBox" Text="80"/><TextBlock Grid.Column="1" Text="–" VerticalAlignment="Center"/><TextBox Grid.Column="2" x:Name="DetectDelayMaxBox" Text="180"/></Grid>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="6">
+                            <TextBlock Classes="fieldLabel" Text="TRỄ PHÍM (MS)"/>
+                            <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="6"><TextBox x:Name="KeyDelayMinBox" Text="20"/><TextBlock Grid.Column="1" Text="–" VerticalAlignment="Center"/><TextBox Grid.Column="2" x:Name="KeyDelayMaxBox" Text="50"/></Grid>
+                        </StackPanel>
+                        <StackPanel Grid.Column="3" Spacing="6">
+                            <TextBlock Classes="fieldLabel" Text="TRỄ TRƯỚC PHÍM CUỐI (MS)"/>
+                            <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="6"><TextBox x:Name="AfterDelayMinBox" Text="100"/><TextBlock Grid.Column="1" Text="–" VerticalAlignment="Center"/><TextBox Grid.Column="2" x:Name="AfterDelayMaxBox" Text="250"/></Grid>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

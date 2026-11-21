@@ -1,0 +1,122 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LQAUTO.Modules.RaXe.RaXeView">
+    <Grid Background="Transparent">
+        <ScrollViewer Background="Transparent">
+            <StackPanel Margin="18" Spacing="16">
+                <Border Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1" CornerRadius="4" Padding="18">
+                <Grid ColumnDefinitions="5,*" ColumnSpacing="14">
+                    <Border Background="#FF2E88" CornerRadius="2"/>
+                    <StackPanel Grid.Column="1" Spacing="3">
+                        <TextBlock Text="NHẬN DIỆN THAO TÁC" FontSize="10" FontWeight="SemiBold" LetterSpacing="2" Foreground="#FF2E88"/>
+                        <Grid ColumnDefinitions="Auto,12,*" VerticalAlignment="Center">
+                            <TextBlock Text="RÃ XE" FontSize="25" FontWeight="SemiBold" LetterSpacing="4" Foreground="{DynamicResource AppTextBrush}" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="TRẠNG THÁI TÁC VỤ" FontSize="11" LetterSpacing="1.8" Foreground="{DynamicResource AppMutedTextBrush}" />
+                            <TextBlock Text="//" FontSize="11" Foreground="{DynamicResource AppPrimaryBrush}" Opacity="0.7" />
+                            <TextBlock x:Name="StatusText" Text="TẮT" FontSize="12" FontWeight="SemiBold" LetterSpacing="1.4" Foreground="{DynamicResource AppMutedTextBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                </Grid>
+                </Border>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="18">
+                    <Grid>
+                        <Border Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppPrimaryBrush}" BorderThickness="1" CornerRadius="0" Padding="18" />
+                        <Border HorizontalAlignment="Left" VerticalAlignment="Top" Width="42" Height="42" BorderBrush="{DynamicResource AppPrimaryBrush}" BorderThickness="2,2,0,0" IsHitTestVisible="False" />
+                        <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="42" Height="42" BorderBrush="{DynamicResource AppPrimaryBrush}" BorderThickness="0,0,2,2" IsHitTestVisible="False" />
+                        <StackPanel Margin="18" Spacing="14">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="NHẬN DIỆN VÒNG QUAY" FontSize="17" FontWeight="SemiBold" LetterSpacing="2.2" Foreground="{DynamicResource AppPrimaryBrush}" />
+                                <TextBlock Text="CHỈ BẤM E KHI KIM ĐỎ NẰM TRONG VÙNG ĐỎ" FontSize="10" FontWeight="SemiBold" LetterSpacing="1.6" Foreground="{DynamicResource AppMutedTextBrush}" />
+                            </StackPanel>
+
+                            <Border Background="#070A08" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1" CornerRadius="0" Padding="14,12">
+                                <StackPanel Spacing="11">
+                                    <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="12">
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="NHỊP QUÉT (MS)" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppMutedTextBrush}" />
+                                            <TextBox x:Name="ScanIntervalBox" Text="8" Height="42" PlaceholderText="8" />
+                                        </StackPanel>
+                                        <Border Grid.Column="1" Width="1" Background="{DynamicResource AppDividerBrush}" />
+                                        <StackPanel Grid.Column="2" Spacing="6">
+                                            <TextBlock Text="CHỜ SAU BẤM (MS)" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppMutedTextBrush}" />
+                                            <TextBox x:Name="CooldownBox" Text="450" Height="42" PlaceholderText="450" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Text="Nhịp quét là thời gian nghỉ giữa mỗi lần đọc puzzle. Chờ sau bấm là thời gian chống bấm E lặp lại sau một lần đã bấm."
+                                               FontSize="12"
+                                               Foreground="{DynamicResource AppMutedTextBrush}"
+                                               TextWrapping="Wrap" />
+
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="6">
+                                        <TextBlock Text="ĐỘ CHẮC TỐI THIỂU" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppMutedTextBrush}" />
+                                        <TextBlock x:Name="ThresholdText" Grid.Column="1" Text="86%" Foreground="{DynamicResource AppPrimaryBrush}" />
+                                        <Slider x:Name="ThresholdSlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="60" Maximum="99" Value="86" TickFrequency="1" IsSnapToTickEnabled="False" ValueChanged="ThresholdSlider_ValueChanged" />
+                                    </Grid>
+
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="6">
+                                        <TextBlock Text="KHỚP MÀU ĐỎ" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppMutedTextBrush}" />
+                                        <TextBlock x:Name="RedMatchText" Grid.Column="1" Text="96%" Foreground="{DynamicResource AppPrimaryBrush}" />
+                                        <Slider x:Name="RedMatchSlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="80" Maximum="100" Value="96" TickFrequency="1" IsSnapToTickEnabled="False" ValueChanged="RedMatchSlider_ValueChanged" />
+                                    </Grid>
+
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                        <Border x:Name="RedColorSwatch" Width="34" Height="34" Background="#E5262D" BorderBrush="{DynamicResource AppPrimaryBrush}" BorderThickness="1" />
+                                        <TextBlock x:Name="RedColorText" Grid.Column="1" Text="Màu đỏ: #E5262D" Foreground="{DynamicResource AppMutedTextBrush}" VerticalAlignment="Center" />
+                                        <Button Grid.Column="2" Content="NHẬN MÀU" Height="34" MinWidth="112" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="DetectRedColor_Click" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="#070A08" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1" CornerRadius="0" Padding="14,12">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Text="VÙNG QUÉT" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppMutedTextBrush}" />
+                                    <TextBlock x:Name="RegionText" Text="Tự động vùng giữa FiveM 10% x 10%" Foreground="{DynamicResource AppMutedTextBrush}" TextWrapping="Wrap" />
+                                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                                        <Button Content="CHỌN VÙNG" Height="34" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="SelectRegion_Click" />
+                                        <Button Grid.Column="1" Content="XEM" Height="34" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="PreviewRegion_Click" />
+                                        <Button Grid.Column="2" Content="XOÁ" Height="34" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="ClearRegion_Click" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Grid.Column="1">
+                        <Border Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppPrimaryBrush}" BorderThickness="1" CornerRadius="0" Padding="18" />
+                        <Border HorizontalAlignment="Left" VerticalAlignment="Top" Width="42" Height="42" BorderBrush="{DynamicResource AppPrimaryBrush}" BorderThickness="2,2,0,0" IsHitTestVisible="False" />
+                        <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="42" Height="42" BorderBrush="{DynamicResource AppPrimaryBrush}" BorderThickness="0,0,2,2" IsHitTestVisible="False" />
+                        <StackPanel Margin="18" Spacing="14">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="TRẠNG THÁI TRỰC TIẾP" FontSize="17" FontWeight="SemiBold" LetterSpacing="2.2" Foreground="{DynamicResource AppPrimaryBrush}" />
+                                <TextBlock Text="TÍN HIỆU NHẬN DIỆN GẦN NHẤT" FontSize="10" FontWeight="SemiBold" LetterSpacing="1.6" Foreground="{DynamicResource AppMutedTextBrush}" />
+                            </StackPanel>
+
+                            <Border Background="{DynamicResource AppCardAltBrush}" BorderBrush="#2E3514" BorderThickness="1" CornerRadius="0" Padding="14">
+                                <StackPanel Spacing="12">
+                                    <TextBlock x:Name="DecisionText" Text="CHƯA CHẠY" FontSize="20" FontWeight="SemiBold" LetterSpacing="2.4" Foreground="{DynamicResource AppPrimaryBrush}" />
+                                    <TextBlock x:Name="ReasonText" Text="Đang chờ bật module" Foreground="{DynamicResource AppMutedTextBrush}" TextWrapping="Wrap" />
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="6">
+                                        <TextBlock Text="ĐỘ CHẮC" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppMutedTextBrush}" />
+                                        <TextBlock x:Name="ConfidenceText" Grid.Column="1" Text="--%" Foreground="{DynamicResource AppPrimaryBrush}" />
+                                        <Border Grid.Row="1" Grid.ColumnSpan="2" Height="18" Background="#050805" BorderBrush="#34401B" BorderThickness="1" CornerRadius="0" ClipToBounds="True">
+                                            <Border x:Name="ConfidenceFill" HorizontalAlignment="Stretch" Background="{DynamicResource AppPrimaryBrush}" Opacity="0.88" RenderTransformOrigin="0,0.5">
+                                                <Border.RenderTransform>
+                                                    <ScaleTransform ScaleX="0" ScaleY="1" />
+                                                </Border.RenderTransform>
+                                            </Border>
+                                        </Border>
+                                    </Grid>
+                                    <TextBlock x:Name="StatsText" Text="Góc -- | Đỏ -- | Vùng --" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.4" Foreground="{DynamicResource AppMutedTextBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

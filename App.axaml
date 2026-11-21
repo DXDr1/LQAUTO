@@ -1,0 +1,174 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LQAUTO.App"
+             RequestedThemeVariant="Dark">
+
+    <Application.Resources>
+        <SolidColorBrush x:Key="AppBackgroundBrush" Color="#050706"/>
+        <SolidColorBrush x:Key="AppShellBrush" Color="#090C0A"/>
+        <SolidColorBrush x:Key="AppSidebarBrush" Color="#080B09"/>
+        <SolidColorBrush x:Key="AppContentBrush" Color="#070A08"/>
+        <SolidColorBrush x:Key="AppPanelBrush" Color="#0A0E0C"/>
+        <SolidColorBrush x:Key="AppSurfaceBrush" Color="#0E1310"/>
+        <SolidColorBrush x:Key="AppCardBrush" Color="#111613"/>
+        <SolidColorBrush x:Key="AppCardAltBrush" Color="#0C110E"/>
+        <SolidColorBrush x:Key="AppControlBrush" Color="#0D120F"/>
+        <SolidColorBrush x:Key="AppControlHoverBrush" Color="#171D16"/>
+        <SolidColorBrush x:Key="AppControlPressedBrush" Color="#070907"/>
+        <SolidColorBrush x:Key="AppTextBrush" Color="#F0F0DC"/>
+        <SolidColorBrush x:Key="AppMutedTextBrush" Color="#98966A"/>
+        <SolidColorBrush x:Key="AppBorderBrush" Color="#3C3A1D"/>
+        <SolidColorBrush x:Key="AppDividerBrush" Color="#292C22"/>
+        <SolidColorBrush x:Key="AppSelectedBrush" Color="#D6C52F"/>
+        <SolidColorBrush x:Key="AppSelectedTextBrush" Color="#030403"/>
+        <SolidColorBrush x:Key="AppPrimaryBrush" Color="#D6C52F"/>
+        <SolidColorBrush x:Key="AppPrimarySoftBrush" Color="#22D6C52F"/>
+        <SolidColorBrush x:Key="AppOnPrimaryBrush" Color="#030403"/>
+        <SolidColorBrush x:Key="AppAccentCyanBrush" Color="#49D6D6"/>
+        <SolidColorBrush x:Key="AppAccentAmberBrush" Color="#C9912E"/>
+        <SolidColorBrush x:Key="AppDangerBrush" Color="#FF5448"/>
+        <SolidColorBrush x:Key="AppGlowLineBrush" Color="#55D6C52F"/>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+
+        <Style Selector="Window, UserControl">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}"/>
+            <Setter Property="FontFamily" Value="Oxanium, Rajdhani, Bahnschrift, Cascadia Mono, Consolas, Segoe UI"/>
+        </Style>
+
+        <Style Selector="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}"/>
+            <Setter Property="FontFamily" Value="Oxanium, Rajdhani, Bahnschrift, Cascadia Mono, Consolas, Segoe UI"/>
+        </Style>
+
+        <Style Selector="Button">
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="Padding" Value="15,7"/>
+            <Setter Property="Background" Value="{DynamicResource AppControlBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="FontFamily" Value="Oxanium, Rajdhani, Bahnschrift, Cascadia Mono, Consolas, Segoe UI"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Button:pointerover">
+            <Setter Property="Background" Value="{DynamicResource AppPrimarySoftBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AppPrimaryBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AppPrimaryBrush}"/>
+        </Style>
+        <Style Selector="Button:pressed">
+            <Setter Property="Background" Value="{DynamicResource AppControlPressedBrush}"/>
+        </Style>
+        <Style Selector="Button:disabled">
+            <Setter Property="Opacity" Value="0.38"/>
+        </Style>
+
+        <Style Selector="TextBox, ComboBox, NumericUpDown">
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Background" Value="{DynamicResource AppControlBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="FontFamily" Value="Oxanium, Rajdhani, Bahnschrift, Cascadia Mono, Consolas, Segoe UI"/>
+        </Style>
+        <Style Selector="TextBox:focus, ComboBox:focus, NumericUpDown:focus">
+            <Setter Property="BorderBrush" Value="{DynamicResource AppPrimaryBrush}"/>
+        </Style>
+
+        <Style Selector="CheckBox, ToggleSwitch">
+            <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}"/>
+            <Setter Property="FontFamily" Value="Oxanium, Rajdhani, Bahnschrift, Cascadia Mono, Consolas, Segoe UI"/>
+        </Style>
+
+        <!-- HUD checkbox: remove default grey Fluent tick look and force cyber/tactical styling -->
+        <Style Selector="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontFamily" Value="Oxanium, Rajdhani, Bahnschrift, Cascadia Mono, Consolas, Segoe UI"/>
+        </Style>
+        <Style Selector="CheckBox:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource AppPrimaryBrush}"/>
+        </Style>
+        <Style Selector="CheckBox:checked">
+            <Setter Property="Foreground" Value="{DynamicResource AppAccentCyanBrush}"/>
+        </Style>
+        <Style Selector="CheckBox /template/ Border">
+            <Setter Property="CornerRadius" Value="1"/>
+            <Setter Property="Background" Value="#050706"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="CheckBox:pointerover /template/ Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource AppPrimaryBrush}"/>
+            <Setter Property="Background" Value="#0A0E0C"/>
+        </Style>
+        <Style Selector="CheckBox:checked /template/ Border">
+            <Setter Property="Background" Value="#101508"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AppAccentCyanBrush}"/>
+        </Style>
+        <Style Selector="CheckBox:checked /template/ Path">
+            <Setter Property="Fill" Value="{DynamicResource AppAccentCyanBrush}"/>
+            <Setter Property="Stroke" Value="{DynamicResource AppAccentCyanBrush}"/>
+        </Style>
+        <Style Selector="CheckBox:checked /template/ TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource AppAccentCyanBrush}"/>
+        </Style>
+
+        <Style Selector="ListBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0,4"/>
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}"/>
+        </Style>
+        <Style Selector="ListBoxItem:pointerover">
+            <Setter Property="Background" Value="{DynamicResource AppControlHoverBrush}"/>
+        </Style>
+        <Style Selector="ListBoxItem:selected">
+            <Setter Property="Background" Value="{DynamicResource AppPrimarySoftBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AppPrimaryBrush}"/>
+        </Style>
+        <Style Selector="ToolTip">
+            <Setter Property="Background" Value="{DynamicResource AppCardBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="3"/>
+        </Style>
+
+        <Style Selector="ScrollViewer">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Separator">
+            <Setter Property="Background" Value="{DynamicResource AppDividerBrush}"/>
+            <Setter Property="Margin" Value="0,4"/>
+        </Style>
+
+
+        <Style Selector="Slider">
+            <Setter Property="Foreground" Value="{DynamicResource AppPrimaryBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AppDividerBrush}"/>
+        </Style>
+
+
+        <Style Selector="ComboBoxItem">
+            <Setter Property="Background" Value="{DynamicResource AppControlBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}"/>
+            <Setter Property="FontFamily" Value="Oxanium, Rajdhani, Bahnschrift, Cascadia Mono, Consolas, Segoe UI"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </Application.Styles>
+</Application>

@@ -1,0 +1,91 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LQAUTO.AppControlOverlayWindow"
+        Title="LQAUTO Overlay"
+        Width="1480"
+        Height="900"
+        MinWidth="1160"
+        MinHeight="720"
+        WindowStartupLocation="CenterScreen"
+        WindowState="FullScreen"
+        Background="Transparent"
+        SystemDecorations="None"
+        CanResize="False"
+        ShowInTaskbar="False"
+        Topmost="True">
+    <Grid x:Name="OverlayRoot"
+          Background="#CC000000"
+          PointerPressed="OverlayRoot_PointerPressed">
+        <Border x:Name="OverlayPanel"
+                Width="1480"
+                Height="900"
+                MaxWidth="1480"
+                MaxHeight="900"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="{DynamicResource AppBackgroundBrush}"
+                BorderThickness="0">
+            <Grid RowDefinitions="58,*">
+            <Border Grid.Row="0"
+                    Background="{DynamicResource AppShellBrush}"
+                    BorderBrush="{DynamicResource AppBorderBrush}"
+                    BorderThickness="0,0,0,1"
+                    PointerPressed="TitleBar_PointerPressed">
+                <Grid ColumnDefinitions="*,Auto" Margin="18,0,14,0">
+                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <TextBlock Text="LQAUTO"
+                                   FontSize="22"
+                                   FontWeight="SemiBold"
+                                   LetterSpacing="2.6"
+                                   Foreground="{DynamicResource AppPrimaryBrush}"/>
+                        <TextBlock Text="// OVERLAY"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   LetterSpacing="1.8"
+                                   Foreground="{DynamicResource AppMutedTextBrush}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Button Grid.Column="1"
+                            Content="x"
+                            Width="42"
+                            Height="36"
+                            MinHeight="36"
+                            Padding="0"
+                            FontSize="18"
+                            Click="CloseButton_Click"/>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="1" ColumnDefinitions="300,*" Margin="18" ColumnSpacing="16">
+                <Border Grid.Column="0"
+                        Background="{DynamicResource AppSidebarBrush}"
+                        BorderBrush="{DynamicResource AppBorderBrush}"
+                        BorderThickness="1">
+                    <Grid RowDefinitions="Auto,*" Margin="14">
+                        <TextBlock Text="MODULE"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   LetterSpacing="1.8"
+                                   Foreground="{DynamicResource AppPrimaryBrush}"
+                                   Margin="0,0,0,10"/>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ListBox x:Name="OverlayModuleList"
+                                     SelectionChanged="OverlayModuleList_SelectionChanged"/>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="1"
+                        Background="{DynamicResource AppPanelBrush}"
+                        BorderBrush="{DynamicResource AppBorderBrush}"
+                        BorderThickness="1"
+                        ClipToBounds="True">
+                    <Grid Margin="18">
+                        <ContentControl x:Name="OverlayModuleContent"/>
+                    </Grid>
+                </Border>
+            </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

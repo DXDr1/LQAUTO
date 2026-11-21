@@ -1,0 +1,113 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LQAUTO.Modules.RuaDa.RuaDaCountdownOverlayWindow"
+        Width="300"
+        Height="74"
+        CanResize="False"
+        ShowInTaskbar="False"
+        SystemDecorations="None"
+        Topmost="True"
+        ShowActivated="False"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        ExtendClientAreaToDecorationsHint="True">
+    <Border Background="#92030703"
+            BorderBrush="#A7FF2E"
+            BorderThickness="1"
+            CornerRadius="0"
+            Padding="10"
+            Opacity="0.88">
+        <Grid RowDefinitions="Auto,6,Auto" ColumnDefinitions="*,Auto">
+            <Grid Grid.ColumnSpan="2" Height="2" VerticalAlignment="Top" Margin="0,-7,0,0" ColumnDefinitions="34,*,34">
+                <Border Background="#A7FF2E" Opacity="0.95"/>
+                <Border Grid.Column="2" Background="#A7FF2E" Opacity="0.95"/>
+            </Grid>
+
+            <StackPanel Spacing="1">
+                <TextBlock Text="RỬA ĐÁ / TỰ BẤM E"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           LetterSpacing="2"
+                           Foreground="#A7FF2E"/>
+                <TextBlock x:Name="InfoText"
+                           Text="SHIFT + E • CHỜ"
+                           FontSize="10"
+                           FontWeight="SemiBold"
+                           Foreground="#C8D66F"
+                           Opacity="0.88"/>
+            </StackPanel>
+
+            <Border Grid.Column="1"
+                    MinWidth="76"
+                    Height="31"
+                    Background="#66080F08"
+                    BorderBrush="#A7FF2E"
+                    BorderThickness="1"
+                    Padding="8,3"
+                    VerticalAlignment="Top">
+                <Grid>
+                    <TextBlock x:Name="TimeText"
+                               Text="--.--s"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               FontSize="17"
+                               FontWeight="SemiBold"
+                               LetterSpacing="1.2"
+                               Foreground="#A7FF2E"/>
+                    <Border Width="9" Height="1" Background="#FFF68A" HorizontalAlignment="Left" VerticalAlignment="Top" Opacity="0.8"/>
+                    <Border Width="9" Height="1" Background="#FFF68A" HorizontalAlignment="Right" VerticalAlignment="Bottom" Opacity="0.8"/>
+                </Grid>
+            </Border>
+
+            <Border x:Name="ProgressTrack"
+                    Grid.Row="2"
+                    Grid.ColumnSpan="2"
+                    Height="15"
+                    Background="#66050A05"
+                    BorderBrush="#3F5B19"
+                    BorderThickness="1"
+                    ClipToBounds="True">
+                <Grid>
+                    <Border x:Name="FillBar" HorizontalAlignment="Stretch" Opacity="0.95" RenderTransformOrigin="0,0.5">
+                        <Border.RenderTransform>
+                            <ScaleTransform ScaleX="0" ScaleY="1" />
+                        </Border.RenderTransform>
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                                <GradientStop Color="#506015" Offset="0"/>
+                                <GradientStop Color="#B6FF2E" Offset="0.62"/>
+                                <GradientStop Color="#FFF68A" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <Grid ColumnDefinitions="*,*,*,*,*,*,*,*,*,*" IsHitTestVisible="False" Opacity="0.18">
+                        <Border Grid.Column="1" Width="1" Background="#DFFF9A" HorizontalAlignment="Left" />
+                        <Border Grid.Column="2" Width="1" Background="#DFFF9A" HorizontalAlignment="Left" />
+                        <Border Grid.Column="3" Width="1" Background="#DFFF9A" HorizontalAlignment="Left" />
+                        <Border Grid.Column="4" Width="1" Background="#DFFF9A" HorizontalAlignment="Left" />
+                        <Border Grid.Column="5" Width="1" Background="#DFFF9A" HorizontalAlignment="Left" />
+                        <Border Grid.Column="6" Width="1" Background="#DFFF9A" HorizontalAlignment="Left" />
+                        <Border Grid.Column="7" Width="1" Background="#DFFF9A" HorizontalAlignment="Left" />
+                        <Border Grid.Column="8" Width="1" Background="#DFFF9A" HorizontalAlignment="Left" />
+                        <Border Grid.Column="9" Width="1" Background="#DFFF9A" HorizontalAlignment="Left" />
+                    </Grid>
+                    <TextBlock Text="LẦN E TIẾP"
+                               IsHitTestVisible="False"
+                               HorizontalAlignment="Left"
+                               VerticalAlignment="Center"
+                               Margin="7,0,0,0"
+                               FontSize="8"
+                               FontWeight="SemiBold"
+                               LetterSpacing="1.4"
+                               Foreground="#071006"
+                               Opacity="0.72"/>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="2" Grid.ColumnSpan="2" Height="2" VerticalAlignment="Bottom" Margin="0,0,0,-7" ColumnDefinitions="34,*,34">
+                <Border Background="#D7CC31" Opacity="0.75"/>
+                <Border Grid.Column="2" Background="#D7CC31" Opacity="0.75"/>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

@@ -1,0 +1,101 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LQAUTO.Modules.MayTinh.MayTinhView">
+
+    <ScrollViewer Background="Transparent">
+        <StackPanel Margin="16" Spacing="16">
+
+            <Border Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1" CornerRadius="4" Padding="18">
+                <Grid ColumnDefinitions="5,*,Auto" ColumnSpacing="14">
+                    <Border Background="#A855F7" CornerRadius="2"/>
+                    <StackPanel Grid.Column="1" Spacing="4">
+                        <TextBlock Text="NHẬN DIỆN VÀ NHẬP LIỆU" FontSize="10" FontWeight="SemiBold" LetterSpacing="2" Foreground="#A855F7"/>
+                        <TextBlock Text="MÁY TÍNH" FontSize="25" FontWeight="SemiBold" LetterSpacing="3.2" Foreground="{DynamicResource AppTextBrush}"/>
+                        <TextBlock x:Name="LastWordText" Text="Từ cuối: -" Foreground="{DynamicResource AppMutedTextBrush}" FontSize="12"/>
+                    </StackPanel>
+                    <Border Grid.Column="2" Background="{DynamicResource AppSurfaceBrush}" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1" CornerRadius="3" Padding="13,9" VerticalAlignment="Center">
+                        <TextBlock x:Name="StatusText" Text="TẮT | Chờ" Foreground="{DynamicResource AppTextBrush}" FontSize="12"/>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="14">
+                <Border Grid.Column="0" Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1" Padding="18">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Vùng giao diện công việc" FontSize="15" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppPrimaryBrush}" />
+                        <TextBlock x:Name="UiRegionText" Text="Chưa chọn vùng UI" Foreground="{DynamicResource AppTextBrush}" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="CHỌN" Click="SelectUiRegion_Click" />
+                            <Button Content="XEM" Click="PreviewUiRegion_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1" Padding="18">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Vùng chữ rơi" FontSize="15" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppPrimaryBrush}" />
+                        <TextBlock x:Name="WordRegionText" Text="Chưa chọn vùng chữ rơi" Foreground="{DynamicResource AppTextBrush}" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="CHỌN" Click="SelectWordRegion_Click" />
+                            <Button Content="XEM" Click="PreviewWordRegion_Click" />
+                            <Button Content="THỬ OCR" Click="TestWordOcr_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1" Padding="18">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Vùng ô nhập" FontSize="15" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppPrimaryBrush}" />
+                        <TextBlock x:Name="InputRegionText" Text="Chưa chọn vùng ô nhập" Foreground="{DynamicResource AppTextBrush}" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="CHỌN" Click="SelectInputRegion_Click" />
+                            <Button Content="XEM" Click="PreviewInputRegion_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Background="{DynamicResource AppCardBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1" Padding="18">
+                <StackPanel Spacing="14">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="OCR ngoại tuyến" FontSize="16" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppPrimaryBrush}" />
+                        <TextBlock x:Name="OcrPathText" Foreground="{DynamicResource AppMutedTextBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="12">
+                        <StackPanel Grid.Row="0" Grid.Column="0" Spacing="6">
+                            <TextBlock Text="Chu kỳ quét (ms)" Foreground="{DynamicResource AppMutedTextBrush}" />
+                            <TextBox x:Name="ScanIntervalBox" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="0" Grid.Column="1" Spacing="6">
+                            <TextBlock Text="Độ phóng OCR 1-5" Foreground="{DynamicResource AppMutedTextBrush}" />
+                            <TextBox x:Name="OcrScaleBox" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="0" Spacing="6">
+                            <TextBlock Text="Độ tin cậy tối thiểu 0-100" Foreground="{DynamicResource AppMutedTextBrush}" />
+                            <TextBox x:Name="MinConfidenceBox" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="1" Spacing="6">
+                            <TextBlock Text="Độ trễ click tối thiểu/tối đa (ms)" Foreground="{DynamicResource AppMutedTextBrush}" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                <TextBox x:Name="ClickDelayMinBox" Grid.Column="0" />
+                                <TextBox x:Name="ClickDelayMaxBox" Grid.Column="1" />
+                            </Grid>
+                        </StackPanel>
+                        <StackPanel Grid.Row="2" Grid.Column="0" Spacing="6">
+                            <TextBlock Text="Độ trễ gõ tối thiểu/tối đa (ms)" Foreground="{DynamicResource AppMutedTextBrush}" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                <TextBox x:Name="TypeDelayMinBox" Grid.Column="0" />
+                                <TextBox x:Name="TypeDelayMaxBox" Grid.Column="1" />
+                            </Grid>
+                        </StackPanel>
+                        <StackPanel Grid.Row="2" Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                            <TextBlock Text="Vùng đánh dấu được quản lý trong tác vụ HIỂN THỊ" Foreground="{DynamicResource AppMutedTextBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

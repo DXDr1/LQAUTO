@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="260" viewBox="0 0 1000 260">
+  <defs>
+    <filter id="softGlow" x="-10%" y="-30%" width="120%" height="180%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <linearGradient id="frameFill" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#020705" stop-opacity="0.98"/>
+      <stop offset="1" stop-color="#07110d" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="coreFill" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#07140f" stop-opacity="0.72"/>
+      <stop offset="1" stop-color="#030807" stop-opacity="0.58"/>
+    </linearGradient>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#0b2424" stroke-opacity="0.35" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1000" height="260" fill="#000"/>
+  <rect width="1000" height="260" fill="url(#grid)"/>
+
+  <!-- Outer body: same 500x106 clock frame proportions, previewed at 2x scale. -->
+  <path d="M18 24
+           L345 24
+           L367.7 49
+           L632.3 49
+           L655 24
+           L982 24
+           L795 230.1
+           L765 230.1
+           L732.3 194.1
+           L267.7 194.1
+           L235 230.1
+           L205 230.1
+           Z"
+        fill="url(#frameFill)"
+        stroke="#364552"
+        stroke-width="8"
+        stroke-linejoin="miter"
+        filter="url(#softGlow)"/>
+
+  <!-- Inner mecha core. -->
+  <path d="M101.3 67.5
+           L436.5 67.5
+           L454.3 75.9
+           L545.7 75.9
+           L563.5 67.5
+           L898.7 67.5
+           L658.7 179.6
+           L602.5 179.6
+           L581.8 171.2
+           L418.2 171.2
+           L397.5 179.6
+           L341.3 179.6
+           Z"
+        fill="url(#coreFill)"
+        stroke="#26343d"
+        stroke-width="3"
+        stroke-linejoin="miter"/>
+
+  <!-- Top status bay. -->
+  <path d="M345 24
+           L655 24
+           L631 47.2
+           L369 47.2
+           Z"
+        fill="#00080a"
+        fill-opacity="0.70"
+        stroke="#4e676d"
+        stroke-width="2"/>
+
+  <!-- Central text bay. -->
+  <path d="M381.5 88.2
+           L618.5 88.2
+           L632 101.7
+           L585.3 156.7
+           L414.7 156.7
+           L368 101.7
+           Z"
+        fill="#587076"
+        fill-opacity="0.18"
+        stroke="#536e74"
+        stroke-opacity="0.75"
+        stroke-width="2"/>
+
+  <!-- Decorative rails. -->
+  <g stroke="#506e74" stroke-opacity="0.72" stroke-linecap="square">
+    <path d="M88 44 L325 44" stroke-width="2"/>
+    <path d="M675 44 L912 44" stroke-width="2"/>
+    <path d="M133 59 L151 59 M175 59 L193 59 M217 59 L235 59 M259 59 L277 59 M301 59 L319 59 M343 59 L361 59" stroke-width="1.4"/>
+    <path d="M867 59 L849 59 M825 59 L807 59 M783 59 L765 59 M741 59 L723 59 M699 59 L681 59 M657 59 L639 59" stroke-width="1.4"/>
+    <path d="M147 114 L275 114 M725 114 L853 114" stroke-width="1.5" opacity="0.7"/>
+    <path d="M168 145 L339 145 M661 145 L832 145" stroke-width="1.7" opacity="0.8"/>
+  </g>
+
+  <!-- Lower countdown/service bay hint. -->
+  <path d="M284.3 198.1
+           L715.7 198.1
+           L741 225.3
+           L259 225.3
+           Z"
+        fill="#020d0c"
+        fill-opacity="0.62"
+        stroke="#ffbe12"
+        stroke-opacity="0.82"
+        stroke-width="2"/>
+
+  <text x="500" y="139"
+        text-anchor="middle"
+        dominant-baseline="middle"
+        font-family="Consolas, Cascadia Mono, monospace"
+        font-size="58"
+        letter-spacing="3"
+        fill="#c6cfca"
+        fill-opacity="0.92">12:45</text>
+
+  <text x="18" y="239"
+        font-family="Consolas, Cascadia Mono, monospace"
+        font-size="16"
+        fill="#82aaac"
+        fill-opacity="0.86">Preview khung vien dong ho - Modules/OVERLAYS MilitaryClockFrame (500x106 @2x)</text>
+</svg>

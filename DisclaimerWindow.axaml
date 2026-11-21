@@ -1,0 +1,332 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LQAUTO.DisclaimerWindow"
+        Title="LQAUTO // THÔNG BÁO HỆ THỐNG"
+        Width="860"
+        Height="690"
+        MinWidth="860"
+        MaxWidth="860"
+        MinHeight="690"
+        MaxHeight="690"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        Background="Transparent"
+        ExtendClientAreaToDecorationsHint="True"
+        SystemDecorations="None">
+
+    <Border Background="{DynamicResource AppBackgroundBrush}"
+            BorderBrush="{DynamicResource AppPrimaryBrush}"
+            BorderThickness="1">
+        <Grid RowDefinitions="52,*">
+            <!-- CUSTOM TITLE BAR: MATCH MAIN APP -->
+            <Border x:Name="TitleDragArea"
+                    Grid.Row="0"
+                    Background="{DynamicResource AppShellBrush}"
+                    BorderBrush="{DynamicResource AppBorderBrush}"
+                    BorderThickness="0,0,0,1"
+                    PointerPressed="TitleDragArea_PointerPressed">
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="16,0,10,0">
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <TextBlock Text="LQAUTO"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
+                                   LetterSpacing="3.2"
+                                   Foreground="{DynamicResource AppPrimaryBrush}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Text="//"
+                                   FontSize="14"
+                                   FontWeight="Bold"
+                                   LetterSpacing="1.8"
+                                   Foreground="{DynamicResource AppMutedTextBrush}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Text="THÔNG BÁO HỆ THỐNG"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   LetterSpacing="2.6"
+                                   Foreground="{DynamicResource AppTextBrush}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <Border Grid.Column="1"
+                            Height="28"
+                            Margin="28,0,22,0"
+                            BorderBrush="{DynamicResource AppDividerBrush}"
+                            BorderThickness="1,0,1,0"
+                            VerticalAlignment="Center">
+                        <Grid ColumnDefinitions="Auto,*,Auto" Margin="14,0">
+                            <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                                <Border Width="7" Height="7" Background="{DynamicResource AppDangerBrush}" />
+                                <TextBlock Text="MỨC RỦI RO : CAO"
+                                           FontSize="11.5"
+                                           FontWeight="SemiBold"
+                                           LetterSpacing="2.1"
+                                           Foreground="{DynamicResource AppPrimaryBrush}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Border Grid.Column="1"
+                                    Height="2"
+                                    Margin="16,0"
+                                    Background="{DynamicResource AppPrimaryBrush}"
+                                    Opacity="0.65"
+                                    VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2"
+                                       Text="NGƯỜI DÙNG XÁC NHẬN"
+                                       FontSize="10.5"
+                                       FontWeight="SemiBold"
+                                       LetterSpacing="2"
+                                       Foreground="{DynamicResource AppMutedTextBrush}"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Button x:Name="MinimizeButton"
+                                Content="—"
+                                Width="38"
+                                Height="32"
+                                MinHeight="32"
+                                Padding="0"
+                                FontSize="16"
+                                Click="MinimizeButton_Click" />
+                        <Button x:Name="MaximizeButton"
+                                Content="□"
+                                Width="38"
+                                Height="32"
+                                MinHeight="32"
+                                Padding="0"
+                                FontSize="15"
+                                Click="MaximizeButton_Click" />
+                        <Button x:Name="CloseButton"
+                                Content="×"
+                                Width="38"
+                                Height="32"
+                                MinHeight="32"
+                                Padding="0"
+                                FontSize="21"
+                                Click="CloseButton_Click" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- DISCLAIMER BODY -->
+            <Border Grid.Row="1"
+                    Margin="18"
+                    Background="#070805"
+                    BorderBrush="{DynamicResource AppPrimaryBrush}"
+                    BorderThickness="1.35"
+                    CornerRadius="1">
+                <Grid RowDefinitions="82,1,*,82"
+                      Background="#070805"
+                      ClipToBounds="True">
+                    <Grid Grid.Row="0"
+                          ColumnDefinitions="*,Auto"
+                          Margin="24,0">
+                        <StackPanel VerticalAlignment="Center" Spacing="4">
+                            <TextBlock Text="LQAUTO // THÔNG BÁO HỆ THỐNG"
+                                       FontSize="24"
+                                       FontWeight="SemiBold"
+                                       LetterSpacing="3.4"
+                                       Foreground="{DynamicResource AppPrimaryBrush}" />
+                            <TextBlock Text="LƯU Ý TRƯỚC KHI SỬ DỤNG"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       LetterSpacing="2.6"
+                                       Foreground="{DynamicResource AppMutedTextBrush}" />
+                        </StackPanel>
+
+                        <Border Grid.Column="1"
+                                Width="172"
+                                Height="34"
+                                VerticalAlignment="Center"
+                                BorderBrush="#6A5E19"
+                                BorderThickness="1"
+                                Background="#0B0F0E"
+                                CornerRadius="1">
+                            <Grid ColumnDefinitions="*,Auto" Margin="12,0">
+                                <TextBlock Text="MỨC RỦI RO"
+                                           VerticalAlignment="Center"
+                                           FontSize="10.5"
+                                           FontWeight="SemiBold"
+                                           LetterSpacing="1.8"
+                                           Foreground="{DynamicResource AppMutedTextBrush}" />
+                                <TextBlock Grid.Column="1"
+                                           Text="CAO"
+                                           VerticalAlignment="Center"
+                                           FontSize="13"
+                                           FontWeight="Bold"
+                                           LetterSpacing="2.3"
+                                           Foreground="{DynamicResource AppDangerBrush}" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <Border Grid.Row="1" Background="#2D2A10" />
+
+                    <Grid Grid.Row="2"
+                          Margin="24,18,24,16"
+                          RowDefinitions="Auto,Auto,Auto"
+                          RowSpacing="14">
+                        <Border Grid.Row="0"
+                                Padding="18,13"
+                                Background="#0B0F0E"
+                                BorderBrush="#393614"
+                                BorderThickness="1"
+                                CornerRadius="1">
+                            <TextBlock Text="VIỆC SỬ DỤNG LQAUTO CÓ THỂ VI PHẠM LUẬT, QUY ĐỊNH HOẶC ĐIỀU KHOẢN CỦA SERVER LUQUY ROLEPLAY. ỨNG DỤNG KHÔNG KHUYẾN KHÍCH PHÁ LUẬT SERVER, LẠM DỤNG TỰ ĐỘNG HÓA HOẶC GÂY ẢNH HƯỞNG XẤU ĐẾN TRẢI NGHIỆM CỦA NGƯỜI CHƠI KHÁC."
+                                       TextWrapping="Wrap"
+                                       FontSize="12.8"
+                                       LineHeight="21"
+                                       LetterSpacing="0.35"
+                                       Foreground="{DynamicResource AppTextBrush}" />
+                        </Border>
+
+                        <Grid Grid.Row="1"
+                              ColumnDefinitions="*,16,*"
+                              RowDefinitions="Auto,Auto"
+                              RowSpacing="12">
+                            <Border Grid.Row="0" Grid.Column="0"
+                                    Padding="16,12"
+                                    MinHeight="92"
+                                    Background="#090D0A"
+                                    BorderBrush="#343113"
+                                    BorderThickness="1"
+                                    CornerRadius="1">
+                                <StackPanel Spacing="7">
+                                    <TextBlock Text="[01] CẢNH BÁO TÀI KHOẢN"
+                                               FontSize="13.5"
+                                               FontWeight="SemiBold"
+                                               LetterSpacing="1.8"
+                                               Foreground="{DynamicResource AppPrimaryBrush}" />
+                                    <TextBlock Text="TÀI KHOẢN CÓ THỂ BỊ CẢNH BÁO HOẶC GHI NHẬN VI PHẠM."
+                                               TextWrapping="Wrap"
+                                               FontSize="11.5"
+                                               LineHeight="17"
+                                               Foreground="{DynamicResource AppMutedTextBrush}" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Row="0" Grid.Column="2"
+                                    Padding="16,12"
+                                    MinHeight="92"
+                                    Background="#090D0A"
+                                    BorderBrush="#343113"
+                                    BorderThickness="1"
+                                    CornerRadius="1">
+                                <StackPanel Spacing="7">
+                                    <TextBlock Text="[02] KHÓA TẠM THỜI"
+                                               FontSize="13.5"
+                                               FontWeight="SemiBold"
+                                               LetterSpacing="1.8"
+                                               Foreground="{DynamicResource AppPrimaryBrush}" />
+                                    <TextBlock Text="SERVER CÓ THỂ KHÓA TẠM THỜI HOẶC HẠN CHẾ TRUY CẬP."
+                                               TextWrapping="Wrap"
+                                               FontSize="11.5"
+                                               LineHeight="17"
+                                               Foreground="{DynamicResource AppMutedTextBrush}" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Row="1" Grid.Column="0"
+                                    Padding="16,12"
+                                    MinHeight="92"
+                                    Background="#090D0A"
+                                    BorderBrush="#343113"
+                                    BorderThickness="1"
+                                    CornerRadius="1">
+                                <StackPanel Spacing="7">
+                                    <TextBlock Text="[03] KHÓA VĨNH VIỄN"
+                                               FontSize="13.5"
+                                               FontWeight="SemiBold"
+                                               LetterSpacing="1.8"
+                                               Foreground="{DynamicResource AppDangerBrush}" />
+                                    <TextBlock Text="VI PHẠM NGHIÊM TRỌNG CÓ THỂ DẪN ĐẾN KHÓA TÀI KHOẢN VĨNH VIỄN."
+                                               TextWrapping="Wrap"
+                                               FontSize="11.5"
+                                               LineHeight="17"
+                                               Foreground="{DynamicResource AppMutedTextBrush}" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Row="1" Grid.Column="2"
+                                    Padding="16,12"
+                                    MinHeight="92"
+                                    Background="#090D0A"
+                                    BorderBrush="#343113"
+                                    BorderThickness="1"
+                                    CornerRadius="1">
+                                <StackPanel Spacing="7">
+                                    <TextBlock Text="[04] TRÁCH NHIỆM NGƯỜI DÙNG"
+                                               FontSize="13.5"
+                                               FontWeight="SemiBold"
+                                               LetterSpacing="1.8"
+                                               Foreground="{DynamicResource AppAccentCyanBrush}" />
+                                    <TextBlock Text="BẠN TỰ CHỊU TOÀN BỘ TRÁCH NHIỆM CHO HÀNH VI VÀ HẬU QUẢ PHÁT SINH."
+                                               TextWrapping="Wrap"
+                                               FontSize="11.5"
+                                               LineHeight="17"
+                                               Foreground="{DynamicResource AppMutedTextBrush}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Border Grid.Row="2"
+                                Background="#0B0F0E"
+                                BorderBrush="#393614"
+                                BorderThickness="1"
+                                CornerRadius="1"
+                                Padding="16,12">
+                            <CheckBox x:Name="AgreeCheckBox"
+                                      Click="AgreeCheckBox_Click"
+                                      VerticalAlignment="Center">
+                                <TextBlock Text="TÔI ĐÃ ĐỌC, HIỂU RỦI RO VÀ ĐỒNG Ý TỰ CHỊU TRÁCH NHIỆM"
+                                           TextWrapping="Wrap"
+                                           Foreground="{DynamicResource AppTextBrush}"
+                                           FontWeight="SemiBold"
+                                           LetterSpacing="0.9"
+                                           FontSize="12.2" />
+                            </CheckBox>
+                        </Border>
+                    </Grid>
+
+                    <Grid Grid.Row="3"
+                          ColumnDefinitions="*,132,14,172"
+                          Margin="24,0,24,22">
+                        <TextBlock Grid.Column="0"
+                                   Text="TRẠNG THÁI : ĐANG CHỜ XÁC NHẬN"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   LetterSpacing="1.8"
+                                   Foreground="{DynamicResource AppMutedTextBrush}"
+                                   VerticalAlignment="Center" />
+
+                        <Button Grid.Column="1"
+                                Content="THOÁT"
+                                Click="ExitButton_Click"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Center"
+                                Height="42"
+                                Padding="0"
+                                Background="#0A0E0C"
+                                BorderBrush="#4A4220"
+                                Foreground="{DynamicResource AppTextBrush}"
+                                FontWeight="SemiBold" />
+
+                        <Button x:Name="ContinueButton"
+                                Grid.Column="3"
+                                Content="TIẾP TỤC"
+                                Click="ContinueButton_Click"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Center"
+                                Height="42"
+                                Padding="0"
+                                Background="{DynamicResource AppPrimaryBrush}"
+                                BorderBrush="{DynamicResource AppPrimaryBrush}"
+                                Foreground="{DynamicResource AppOnPrimaryBrush}"
+                                FontWeight="Bold"
+                                IsEnabled="False" />
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

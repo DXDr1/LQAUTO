@@ -1,0 +1,34 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="LQAUTO.Modules.CanhBao.ClickPointSelectorWindow"
+        WindowDecorations="None"
+        WindowStartupLocation="Manual"
+        Topmost="True"
+        Background="#22000000"
+        CanResize="False"
+        Width="100"
+        Height="100"
+        ShowInTaskbar="False"
+        KeyDown="Window_KeyDown">
+
+    <Grid x:Name="RootGrid"
+          Background="#22000000"
+          PointerPressed="RootGrid_PointerPressed">
+
+        <Border HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Margin="0,24,0,0"
+                Background="#DD111111"
+                CornerRadius="8"
+                Padding="16,10">
+
+            <TextBlock Text="Click vào icon HUD cần chọn. Nhấn ESC để huỷ."
+                       Foreground="White"
+                       FontSize="16"
+                       FontWeight="Bold" />
+
+        </Border>
+
+    </Grid>
+
+</Window>

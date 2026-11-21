@@ -1,0 +1,310 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LQAUTO.CaptureTargetView">
+
+    <Grid RowDefinitions="Auto,*"
+          Background="Transparent"
+          Margin="46,42,46,38">
+
+        <Border Grid.Row="0"
+                Background="{DynamicResource AppCardBrush}"
+                BorderBrush="{DynamicResource AppDividerBrush}"
+                BorderThickness="1"
+                CornerRadius="1"
+                Padding="22,16"
+                Margin="0,0,0,22">
+            <Grid RowDefinitions="Auto,Auto"
+                  RowSpacing="12">
+            <Grid Grid.Row="0"
+                  ColumnDefinitions="Auto,230,Auto,*,Auto"
+                  ColumnSpacing="18"
+                  VerticalAlignment="Center">
+
+                <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                    <TextBlock Text="// BẬT CỬA SỔ FIVEM"
+                               Foreground="{DynamicResource AppPrimaryBrush}"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               LetterSpacing="2.8" />
+                    <Border Height="2" Width="126" HorizontalAlignment="Left"
+                            Background="{DynamicResource AppPrimaryBrush}"
+                            Opacity="0.72" />
+                </StackPanel>
+
+                <ComboBox x:Name="TargetModeBox"
+                          Grid.Column="1"
+                          MinHeight="36"
+                          SelectionChanged="TargetModeBox_SelectionChanged">
+                    <ComboBoxItem Content="TỰ TÌM FIVEM" />
+                    <ComboBoxItem Content="MANUAL WINDOW" />
+                </ComboBox>
+
+                <Button x:Name="PickWindowButton"
+                        Grid.Column="2"
+                        Content="SELECT WINDOW"
+                        MinHeight="36"
+                        Click="PickCaptureItem_Click" />
+
+                <Grid Grid.Column="3"
+                      ColumnDefinitions="Auto,*"
+                      ColumnSpacing="12"
+                      VerticalAlignment="Center">
+                    <TextBlock Text="TRẠNG THÁI"
+                               Foreground="{DynamicResource AppMutedTextBrush}"
+                               FontSize="11"
+                               FontWeight="SemiBold"
+                               LetterSpacing="2.3"
+                               VerticalAlignment="Center" />
+                    <TextBlock x:Name="TargetStatusText"
+                               Grid.Column="1"
+                               Text="..."
+                               Foreground="{DynamicResource AppTextBrush}"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               LetterSpacing="1.2"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" />
+                </Grid>
+
+                <CheckBox x:Name="OnlyForegroundBox"
+                          Grid.Column="4"
+                          Content="CHỈ CỬA SỔ ĐANG MỞ"
+                          Foreground="{DynamicResource AppTextBrush}"
+                          FontSize="12"
+                          FontWeight="SemiBold"
+                          LetterSpacing="1.7"
+                          VerticalAlignment="Center"
+                          IsCheckedChanged="OnlyForegroundBox_IsCheckedChanged" />
+            </Grid>
+
+            <Grid Grid.Row="1"
+                  ColumnDefinitions="Auto,*,Auto"
+                  ColumnSpacing="12"
+                  VerticalAlignment="Center">
+                <TextBlock Text="SHORTCUT FIVEM"
+                           Foreground="{DynamicResource AppMutedTextBrush}"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           LetterSpacing="2.3"
+                           VerticalAlignment="Center" />
+                <TextBox x:Name="FiveMShortcutBox"
+                         Grid.Column="1"
+                         MinHeight="36"
+                         PlaceholderText="D:\...\FiveM.exe -pure_1 +connect server:port"
+                         LostFocus="FiveMShortcutBox_LostFocus" />
+                <Button x:Name="OpenFiveMButton"
+                        Grid.Column="2"
+                        Content="MỞ FIVEM"
+                        MinHeight="36"
+                        MinWidth="112"
+                        Click="OpenFiveM_Click" />
+            </Grid>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1"
+              ColumnDefinitions="1.08*,0.92*"
+              ColumnSpacing="22">
+
+            <Border Grid.Column="0"
+                    Background="{DynamicResource AppCardBrush}"
+                    BorderBrush="{DynamicResource AppDividerBrush}"
+                    BorderThickness="1"
+                    CornerRadius="1"
+                    Padding="24"
+                    ClipToBounds="True">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <StackPanel Grid.Row="0" Spacing="6">
+                        <TextBlock Text="// TÀI NGUYÊN HỆ THỐNG"
+                                   Foreground="{DynamicResource AppPrimaryBrush}"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   LetterSpacing="2.8" />
+                        <Border Height="2" Background="{DynamicResource AppPrimaryBrush}" Opacity="0.65" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1"
+                                Spacing="14"
+                                VerticalAlignment="Center">
+
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="7">
+                            <TextBlock Text="TẢI CPU" Foreground="{DynamicResource AppTextBrush}" FontSize="13" FontWeight="SemiBold" LetterSpacing="2" />
+                            <TextBlock x:Name="CpuValueText" Grid.Column="1" Text="--%" Foreground="{DynamicResource AppPrimaryBrush}" FontSize="17" FontWeight="SemiBold" LetterSpacing="1.8" />
+                            <Border x:Name="CpuTrack" Grid.Row="1" Grid.ColumnSpan="2" Height="18" Background="#070A08" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1" ClipToBounds="True">
+                                <Grid>
+                                    <Border x:Name="CpuFill" Width="0" HorizontalAlignment="Left" Background="{DynamicResource AppPrimaryBrush}" Opacity="0.9" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="4" Margin="0,0,7,0">
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="7">
+                            <TextBlock Text="TẢI GPU" Foreground="{DynamicResource AppTextBrush}" FontSize="13" FontWeight="SemiBold" LetterSpacing="2" />
+                            <TextBlock x:Name="GpuValueText" Grid.Column="1" Text="N/A" Foreground="{DynamicResource AppAccentCyanBrush}" FontSize="17" FontWeight="SemiBold" LetterSpacing="1.8" />
+                            <Border x:Name="GpuTrack" Grid.Row="1" Grid.ColumnSpan="2" Height="18" Background="#070A08" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1" ClipToBounds="True">
+                                <Grid>
+                                    <Border x:Name="GpuFill" Width="0" HorizontalAlignment="Left" Background="{DynamicResource AppAccentCyanBrush}" Opacity="0.9" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="4" Margin="0,0,7,0">
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="7">
+                            <TextBlock Text="NHIỆT CPU" Foreground="{DynamicResource AppTextBrush}" FontSize="13" FontWeight="SemiBold" LetterSpacing="2" />
+                            <TextBlock x:Name="CpuTempValueText" Grid.Column="1" Text="N/A" Foreground="{DynamicResource AppPrimaryBrush}" FontSize="17" FontWeight="SemiBold" LetterSpacing="1.4" />
+                            <Border x:Name="CpuTempTrack" Grid.Row="1" Grid.ColumnSpan="2" Height="18" Background="#070A08" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1" ClipToBounds="True">
+                                <Grid>
+                                    <Border x:Name="CpuTempFill" Width="0" HorizontalAlignment="Left" Background="{DynamicResource AppPrimaryBrush}" Opacity="0.9" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="4" Margin="0,0,7,0">
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="7">
+                            <TextBlock Text="NHIỆT GPU" Foreground="{DynamicResource AppTextBrush}" FontSize="13" FontWeight="SemiBold" LetterSpacing="2" />
+                            <TextBlock x:Name="GpuTempValueText" Grid.Column="1" Text="N/A" Foreground="{DynamicResource AppAccentCyanBrush}" FontSize="17" FontWeight="SemiBold" LetterSpacing="1.4" />
+                            <Border x:Name="GpuTempTrack" Grid.Row="1" Grid.ColumnSpan="2" Height="18" Background="#070A08" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1" ClipToBounds="True">
+                                <Grid>
+                                    <Border x:Name="GpuTempFill" Width="0" HorizontalAlignment="Left" Background="{DynamicResource AppAccentCyanBrush}" Opacity="0.9" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="4" Margin="0,0,7,0">
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="7">
+                            <TextBlock Text="DÙNG RAM" Foreground="{DynamicResource AppTextBrush}" FontSize="13" FontWeight="SemiBold" LetterSpacing="2" />
+                            <TextBlock x:Name="RamValueText" Grid.Column="1" Text="--" Foreground="{DynamicResource AppPrimaryBrush}" FontSize="17" FontWeight="SemiBold" LetterSpacing="1.4" />
+                            <Border x:Name="RamTrack" Grid.Row="1" Grid.ColumnSpan="2" Height="18" Background="#070A08" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1" ClipToBounds="True">
+                                <Grid>
+                                    <Border x:Name="RamFill" Width="0" HorizontalAlignment="Left" Background="{DynamicResource AppPrimaryBrush}" Opacity="0.9" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="4" Margin="0,0,7,0">
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="7">
+                            <TextBlock Text="MẠNG" Foreground="{DynamicResource AppTextBrush}" FontSize="13" FontWeight="SemiBold" LetterSpacing="2" />
+                            <TextBlock x:Name="InternetValueText" Grid.Column="1" Text="--" Foreground="{DynamicResource AppAccentCyanBrush}" FontSize="17" FontWeight="SemiBold" LetterSpacing="1.4" />
+                            <Border x:Name="InternetTrack" Grid.Row="1" Grid.ColumnSpan="2" Height="18" Background="#070A08" BorderBrush="{DynamicResource AppDividerBrush}" BorderThickness="1" ClipToBounds="True">
+                                <Grid>
+                                    <Border x:Name="InternetFill" Width="0" HorizontalAlignment="Left" Background="{DynamicResource AppAccentCyanBrush}" Opacity="0.9" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="4" Margin="0,0,7,0">
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                        <Border Width="2" Height="10" Background="{DynamicResource AppBackgroundBrush}" Opacity="0.9" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="2"
+                               Text="THEO DÕI HỆ THỐNG THEO THỜI GIAN THỰC"
+                               HorizontalAlignment="Right"
+                               Foreground="{DynamicResource AppMutedTextBrush}"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               LetterSpacing="2.2" />
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1"
+                    Background="{DynamicResource AppSurfaceBrush}"
+                    BorderBrush="{DynamicResource AppDividerBrush}"
+                    BorderThickness="1"
+                    CornerRadius="1"
+                    Padding="24"
+                    ClipToBounds="True">
+                <Grid RowDefinitions="Auto,*">
+                    <StackPanel Grid.Row="0" Spacing="6">
+                        <TextBlock Text="// HỆ THỐNG"
+                                   Foreground="{DynamicResource AppPrimaryBrush}"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   LetterSpacing="2.8" />
+                        <Border Height="2" Background="{DynamicResource AppPrimaryBrush}" Opacity="0.65" />
+                    </StackPanel>
+
+                    <Grid Grid.Row="1">
+                        <Border HorizontalAlignment="Left" VerticalAlignment="Top" Width="42" Height="42" BorderBrush="{DynamicResource AppPrimaryBrush}" BorderThickness="1,1,0,0" Margin="0,24,0,0" Opacity="0.8" />
+                        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Width="42" Height="42" BorderBrush="{DynamicResource AppPrimaryBrush}" BorderThickness="0,1,1,0" Margin="0,24,0,0" Opacity="0.8" />
+                        <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="42" Height="42" BorderBrush="{DynamicResource AppPrimaryBrush}" BorderThickness="1,0,0,1" Opacity="0.8" />
+                        <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="42" Height="42" BorderBrush="{DynamicResource AppPrimaryBrush}" BorderThickness="0,0,1,1" Opacity="0.8" />
+
+                        <Border Margin="18,48,18,24"
+                                Background="#050706"
+                                BorderBrush="{DynamicResource AppPrimaryBrush}"
+                                BorderThickness="1.5"
+                                ClipToBounds="True">
+                            <Grid ClipToBounds="True">
+                                <Image x:Name="SystemGifImage"
+                                       Stretch="UniformToFill"
+                                       HorizontalAlignment="Stretch"
+                                       VerticalAlignment="Stretch" />
+
+                                <Border HorizontalAlignment="Left"
+                                        VerticalAlignment="Top"
+                                        Width="34"
+                                        Height="34"
+                                        BorderBrush="{DynamicResource AppPrimaryBrush}"
+                                        BorderThickness="2,2,0,0"
+                                        Margin="8"
+                                        Opacity="0.92" />
+                                <Border HorizontalAlignment="Right"
+                                        VerticalAlignment="Top"
+                                        Width="34"
+                                        Height="34"
+                                        BorderBrush="{DynamicResource AppPrimaryBrush}"
+                                        BorderThickness="0,2,2,0"
+                                        Margin="8"
+                                        Opacity="0.92" />
+                                <Border HorizontalAlignment="Left"
+                                        VerticalAlignment="Bottom"
+                                        Width="34"
+                                        Height="34"
+                                        BorderBrush="{DynamicResource AppPrimaryBrush}"
+                                        BorderThickness="2,0,0,2"
+                                        Margin="8"
+                                        Opacity="0.92" />
+                                <Border HorizontalAlignment="Right"
+                                        VerticalAlignment="Bottom"
+                                        Width="34"
+                                        Height="34"
+                                        BorderBrush="{DynamicResource AppPrimaryBrush}"
+                                        BorderThickness="0,0,2,2"
+                                        Margin="8"
+                                        Opacity="0.92" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

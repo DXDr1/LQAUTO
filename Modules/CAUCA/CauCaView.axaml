@@ -182,17 +182,18 @@
                         <Border Grid.Column="1" Height="1" Background="{DynamicResource AppDividerBrush}" VerticalAlignment="Center"/>
                         <TextBlock Grid.Column="2" Text="NÂNG CAO" Classes="eyebrow" VerticalAlignment="Center"/>
                     </Grid>
-                    <Grid ColumnDefinitions="0.75*,*,*,*" ColumnSpacing="12">
+                    <Grid ColumnDefinitions="0.75*,0.75*,*,*,*" ColumnSpacing="12">
                         <StackPanel Grid.Column="0" Spacing="6"><TextBlock Classes="fieldLabel" Text="ĐỘ KHỚP (%)"/><TextBox x:Name="MatchThresholdBox" Text="80"/></StackPanel>
-                        <StackPanel Grid.Column="1" Spacing="6">
+                        <StackPanel Grid.Column="1" Spacing="6"><TextBlock Classes="fieldLabel" Text="KHỚP CÁ MẬP (%)"/><TextBox x:Name="SharkMatchThresholdBox" Text="90"/></StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="6">
                             <TextBlock Classes="fieldLabel" Text="TRỄ PHÁT HIỆN (MS)"/>
                             <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="6"><TextBox x:Name="DetectDelayMinBox" Text="80"/><TextBlock Grid.Column="1" Text="–" VerticalAlignment="Center"/><TextBox Grid.Column="2" x:Name="DetectDelayMaxBox" Text="180"/></Grid>
                         </StackPanel>
-                        <StackPanel Grid.Column="2" Spacing="6">
+                        <StackPanel Grid.Column="3" Spacing="6">
                             <TextBlock Classes="fieldLabel" Text="TRỄ PHÍM (MS)"/>
                             <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="6"><TextBox x:Name="KeyDelayMinBox" Text="20"/><TextBlock Grid.Column="1" Text="–" VerticalAlignment="Center"/><TextBox Grid.Column="2" x:Name="KeyDelayMaxBox" Text="50"/></Grid>
                         </StackPanel>
-                        <StackPanel Grid.Column="3" Spacing="6">
+                        <StackPanel Grid.Column="4" Spacing="6">
                             <TextBlock Classes="fieldLabel" Text="TRỄ TRƯỚC PHÍM CUỐI (MS)"/>
                             <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="6"><TextBox x:Name="AfterDelayMinBox" Text="100"/><TextBlock Grid.Column="1" Text="–" VerticalAlignment="Center"/><TextBox Grid.Column="2" x:Name="AfterDelayMaxBox" Text="250"/></Grid>
                         </StackPanel>

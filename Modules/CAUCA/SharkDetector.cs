@@ -8,7 +8,6 @@ namespace LQAUTO.Modules.CauCa;
 
 public sealed class SharkDetector : IDisposable
 {
-    private const double MatchThreshold = 0.90;
     private static readonly double[] Scales = [0.60, 0.70, 0.80, 0.90, 1.00, 1.10, 1.20, 1.35, 1.50];
     private readonly Mat _template = new();
     private readonly Mat _mask = new();
@@ -27,9 +26,8 @@ public sealed class SharkDetector : IDisposable
         {
             Cv2.CvtColor(original, _template, ColorConversionCodes.BGRA2BGR);
             Cv2.ExtractChannel(original, _mask, 3);
-            // Ignore translucent anti-aliased fringe pixels: their RGB values
-            // are unstable after composition and create misleading matches.
-            Cv2.Threshold(_mask, _mask, 96, 255, ThresholdTypes.Binary);
+            // Alpha 0 is fully absent and must not participate in matching.
+            Cv2.Threshold(_mask, _mask, 0, 255, ThresholdTypes.Binary);
         }
         else
         {
@@ -40,7 +38,7 @@ public sealed class SharkDetector : IDisposable
 
     public bool IsReady => !_template.Empty() && !_mask.Empty();
 
-    public bool IsSharkPresent(Bitmap screenshot, out double bestScore)
+    public bool IsSharkPresent(Bitmap screenshot, double matchThreshold, out double bestScore)
     {
         bestScore = 0;
         if (!IsReady)
@@ -86,7 +84,7 @@ public sealed class SharkDetector : IDisposable
 
             bestScore = Math.Max(bestScore, score);
 
-            if (bestScore >= MatchThreshold)
+            if (bestScore >= matchThreshold)
                 return true;
         }
 

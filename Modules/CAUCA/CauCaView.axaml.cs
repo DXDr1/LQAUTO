@@ -207,6 +207,7 @@ public partial class CauCaView : UserControl
 
                 double resolutionScale = GetArrowResolutionScale();
                 List<ArrowDetectionResult> arrows = detector.DetectArrows(capture, matchThreshold, resolutionScale);
+                int liveArrowScorePercent = (int)Math.Round(detector.LastBestScore * 100.0);
                 double frameAgeMs = Stopwatch.GetElapsedTime(frameStartedAt).TotalMilliseconds;
                 if (frameAgeMs > 700)
                 {
@@ -238,7 +239,7 @@ public partial class CauCaView : UserControl
                 }
                 else if (!_isPressingKeys)
                 {
-                    await SetStatusAsync($"Đang quét mũi tên | Scale: {scaleText} | Arrows: -");
+                    await SetStatusAsync($"Đang quét mũi tên | Score: {liveArrowScorePercent}% | Khớp {arrows.Count}/5 | Scale chuẩn: {resolutionScale:0.000}");
                 }
 
                 await Task.Delay(scanInterval, token);
@@ -359,7 +360,8 @@ public partial class CauCaView : UserControl
             return false;
 
         SharkDetector? detector = GetReadySharkDetector();
-        return detector != null && detector.IsReady && detector.IsSharkPresent(capture, out score);
+        double threshold = Math.Clamp(ParseDoubleOrDefault(_settings.SharkMatchThreshold, 90), 1, 100) / 100.0;
+        return detector != null && detector.IsReady && detector.IsSharkPresent(capture, threshold, out score);
     }
 
     private async Task<double?> ScanForSharkAsync(int durationMs, CancellationToken token)
@@ -629,6 +631,7 @@ public partial class CauCaView : UserControl
         {
             ScanIntervalBox.Text = _settings.ScanInterval;
             MatchThresholdBox.Text = _settings.MatchThreshold;
+            SharkMatchThresholdBox.Text = _settings.SharkMatchThreshold;
             DetectDelayMinBox.Text = _settings.DetectDelayMin;
             DetectDelayMaxBox.Text = _settings.DetectDelayMax;
             KeyDelayMinBox.Text = _settings.KeyDelayMin;
@@ -665,6 +668,7 @@ public partial class CauCaView : UserControl
         [
             ScanIntervalBox,
             MatchThresholdBox,
+            SharkMatchThresholdBox,
             DetectDelayMinBox,
             DetectDelayMaxBox,
             KeyDelayMinBox,
@@ -712,6 +716,7 @@ public partial class CauCaView : UserControl
     {
         _settings.ScanInterval = ScanIntervalBox.Text ?? "200";
         _settings.MatchThreshold = MatchThresholdBox.Text ?? "80";
+        _settings.SharkMatchThreshold = SharkMatchThresholdBox.Text ?? "90";
         _settings.DetectDelayMin = DetectDelayMinBox.Text ?? "1000";
         _settings.DetectDelayMax = DetectDelayMaxBox.Text ?? "1500";
         _settings.KeyDelayMin = KeyDelayMinBox.Text ?? "50";

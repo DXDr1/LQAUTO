@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Threading;
@@ -23,14 +22,11 @@ public partial class CauCaView : UserControl
     private const int CastPromptScanDelayMinMs = 500;
     private const int CastPromptScanDelayMaxMs = 1000;
     private const int CastPromptScanDurationMs = 1200;
-    private const int SharkScanIntervalMs = 100;
 
     private CauCaSettings _settings;
     private CancellationTokenSource? _scanCancellation;
     private ArrowDetector? _arrowDetector;
     private Task<ArrowDetector>? _arrowDetectorLoadTask;
-    private SharkDetector? _sharkDetector;
-    private Task<SharkDetector>? _sharkDetectorLoadTask;
     private RuaDaStopDetector? _castPromptDetector;
     private Task<RuaDaStopDetector>? _castPromptDetectorLoadTask;
     private bool _isScanning;
@@ -40,9 +36,6 @@ public partial class CauCaView : UserControl
     private DateTime _nextScanAllowed = DateTime.MinValue;
     private string _lastStatusText = string.Empty;
     private DateTime _lastStatusUpdateUtc = DateTime.MinValue;
-    private int _sharkAlertRaised;
-    private bool _waitForArrowPromptClear;
-    private CauCaArrowHudWindow? _arrowHud;
 
     public bool IsScanning => _isScanning;
 
@@ -52,31 +45,9 @@ public partial class CauCaView : UserControl
 
         _settings = CauCaSettings.Load();
         WarmUpArrowDetector();
-        WarmUpSharkDetector();
         WarmUpCastPromptDetector();
         LoadSettingsToUi();
         BindAutoSaveEvents();
-    }
-
-    private void WarmUpSharkDetector()
-    {
-        _sharkDetectorLoadTask ??= Task.Run(() => new SharkDetector());
-        _sharkDetectorLoadTask.ContinueWith(task =>
-        {
-            if (task.Status == TaskStatus.RanToCompletion)
-                _sharkDetector = task.Result;
-        });
-    }
-
-    private SharkDetector? GetReadySharkDetector()
-    {
-        if (_sharkDetector != null)
-            return _sharkDetector;
-
-        if (_sharkDetectorLoadTask is { IsCompletedSuccessfully: true })
-            _sharkDetector = _sharkDetectorLoadTask.Result;
-
-        return _sharkDetector;
     }
 
     private void WarmUpArrowDetector()
@@ -157,10 +128,8 @@ public partial class CauCaView : UserControl
 
         _scanCancellation = new CancellationTokenSource();
         _isScanning = true;
-        Interlocked.Exchange(ref _sharkAlertRaised, 0);
         UpdateFishingAlertOverrides();
         StatusText.Text = "Đang quét...";
-        UpdateArrowHudState();
 
         _ = ScanLoopAsync(_scanCancellation.Token);
         return true;
@@ -181,6 +150,12 @@ public partial class CauCaView : UserControl
         {
             try
             {
+                if (_isPressingKeys)
+                {
+                    await Task.Delay(50, token);
+                    continue;
+                }
+
                 if (DateTime.UtcNow < _nextScanAllowed)
                 {
                     await Task.Delay(50, token);
@@ -197,7 +172,6 @@ public partial class CauCaView : UserControl
                 }
 
                 ScreenRegion scanRegion = _settings.Region;
-                long frameStartedAt = Stopwatch.GetTimestamp();
                 using Bitmap capture = ScreenCaptureService.CaptureRegion(scanRegion);
 
                 ArrowDetector? detector = GetReadyArrowDetector();
@@ -207,18 +181,7 @@ public partial class CauCaView : UserControl
                     continue;
                 }
 
-                double resolutionScale = GetArrowResolutionScale(capture, scanRegion);
-                List<ArrowDetectionResult> arrows = detector.DetectArrows(capture, matchThreshold, resolutionScale);
-                int liveArrowScorePercent = (int)Math.Round(detector.LastBestScore * 100.0);
-                double frameAgeMs = Stopwatch.GetElapsedTime(frameStartedAt).TotalMilliseconds;
-                if (frameAgeMs > 700)
-                {
-                    await SetStatusAsync($"Bỏ frame mũi tên cũ ({frameAgeMs:0}ms), đang quét frame mới", force: true);
-                    continue;
-                }
-
-                UpdateArrowHud(scanRegion, capture.Width, capture.Height, arrows);
-
+                List<ArrowDetectionResult> arrows = detector.DetectArrows(capture, matchThreshold);
                 string scaleText = GetBestArrowScaleText(arrows);
 
                 if (arrows.Count > 0)
@@ -232,18 +195,14 @@ public partial class CauCaView : UserControl
                 string arrowText = FormatArrows(arrows);
                 int bestScorePercent = GetBestArrowScorePercent(arrows);
 
-                if (arrows.Count != 5)
-                    _waitForArrowPromptClear = false;
-
-                if (arrows.Count == 5 && !_waitForArrowPromptClear)
+                if (arrows.Count == 5 && !_isPressingKeys)
                 {
-                    _waitForArrowPromptClear = true;
                     await SetStatusAsync($"Mũi tên xuất hiện | Score: {bestScorePercent}% | Scale: {scaleText} | Arrows: {arrowText}");
                     await PressDetectedArrowsAsync(arrows, token);
                 }
-                else if (!_isPressingKeys)
+                else
                 {
-                    await SetStatusAsync($"Đang quét mũi tên | Score: {liveArrowScorePercent}% | Khớp {arrows.Count}/5 | Scale chuẩn: {resolutionScale:0.000}");
+                    await SetStatusAsync($"Đang quét mũi tên | Scale: {scaleText} | Arrows: -");
                 }
 
                 await Task.Delay(scanInterval, token);
@@ -264,7 +223,6 @@ public partial class CauCaView : UserControl
     private async Task PressDetectedArrowsAsync(List<ArrowDetectionResult> arrows, CancellationToken token)
     {
         _isPressingKeys = true;
-        Interlocked.Exchange(ref _sharkAlertRaised, 0);
         MinigameActivityState.SetActive("CAUCA", true, 3000);
 
         try
@@ -276,20 +234,10 @@ public partial class CauCaView : UserControl
             int afterDelayMin = Math.Max(0, ParseIntOrDefault(_settings.AfterDelayMin, 2000));
             int afterDelayMax = Math.Max(afterDelayMin, ParseIntOrDefault(_settings.AfterDelayMax, 2500));
 
-            int detectDelay = RandomRange(detectDelayMin, detectDelayMax);
-            await DelayWithStatusAsync(detectDelay, "Đã thấy mũi tên - chuẩn bị bấm", token);
-            await SetStatusAsync($"Đang bấm {arrows.Count} mũi tên: {FormatArrows(arrows)}", force: true);
+            await Task.Delay(RandomRange(detectDelayMin, detectDelayMax), token);
             await KeyboardInputService.PressArrowSequenceAsync(arrows, keyDelayMin, keyDelayMax, token);
-            ClearArrowHud();
-
             int finalKeyDelay = RandomRange(afterDelayMin, afterDelayMax);
-            await SetStatusAsync($"Đã bấm xong mũi tên - quét cá mập trong {finalKeyDelay}ms", force: true);
-            double? sharkScore = await ScanForSharkAsync(finalKeyDelay, token);
-            if (sharkScore.HasValue)
-            {
-                await BlockCastForSharkAsync(sharkScore.Value);
-                return;
-            }
+            await Task.Delay(finalKeyDelay, token);
 
             (int? foodPercent, int? waterPercent) = CanhBaoAlertState.GetPercentSnapshot();
             bool foodAlert = IsAtOrBelowThreshold(foodPercent, _settings.EatThreshold);
@@ -299,7 +247,6 @@ public partial class CauCaView : UserControl
 
             if (_settings.AutoEatEnabled && foodAlert)
             {
-                await SetStatusAsync($"Đang tự động ăn bằng phím {_settings.EatKey}", force: true);
                 await KeyboardInputService.PressFinalKeyAsync(_settings.EatKey, token);
                 consumed.Add($"ăn ({_settings.EatKey})");
                 if (consumeDelay > 0)
@@ -311,7 +258,6 @@ public partial class CauCaView : UserControl
 
             if (_settings.AutoDrinkEnabled && waterAlert)
             {
-                await SetStatusAsync($"Đang tự động uống bằng phím {_settings.DrinkKey}", force: true);
                 await KeyboardInputService.PressFinalKeyAsync(_settings.DrinkKey, token);
                 consumed.Add($"uống ({_settings.DrinkKey})");
                 if (consumeDelay > 0)
@@ -321,7 +267,6 @@ public partial class CauCaView : UserControl
                 }
             }
 
-            await SetStatusAsync($"Không thấy cá mập - đang bấm phím quăng mồi {_settings.FinalKey}", force: true);
             await KeyboardInputService.PressFinalKeyAsync(_settings.FinalKey, token);
             DateTime castPressedUtc = DateTime.UtcNow;
 
@@ -331,7 +276,6 @@ public partial class CauCaView : UserControl
             if (castPromptFound == false)
             {
                 retriedCast = true;
-                await SetStatusAsync($"OCR chưa thấy [E] - đang quăng lại bằng {_settings.FinalKey}", force: true);
                 await KeyboardInputService.PressFinalKeyAsync(_settings.FinalKey, token);
                 castPressedUtc = DateTime.UtcNow;
                 castPromptFound = await VerifyCastPromptAsync(castPressedUtc, token);
@@ -356,67 +300,6 @@ public partial class CauCaView : UserControl
             _isPressingKeys = false;
             MinigameActivityState.SetActive("CAUCA", false);
         }
-    }
-
-    private bool TryDetectShark(Bitmap capture, out double score)
-    {
-        score = 0;
-        if (!_settings.StopOnSharkEnabled)
-            return false;
-
-        SharkDetector? detector = GetReadySharkDetector();
-        double threshold = Math.Clamp(ParseDoubleOrDefault(_settings.SharkMatchThreshold, 90), 1, 100) / 100.0;
-        return detector != null && detector.IsReady && detector.IsSharkPresent(capture, threshold, out score);
-    }
-
-    private async Task<double?> ScanForSharkAsync(int durationMs, CancellationToken token)
-    {
-        if (durationMs <= 0)
-            return null;
-
-        if (!_settings.StopOnSharkEnabled)
-        {
-            await DelayWithStatusAsync(durationMs, "Đang chờ trước phím cuối", token);
-            return null;
-        }
-
-        if (_settings.Region == null)
-        {
-            await Task.Delay(durationMs, token);
-            return null;
-        }
-
-        DateTime deadline = DateTime.UtcNow.AddMilliseconds(Math.Max(0, durationMs));
-        double bestScore = 0;
-        do
-        {
-            token.ThrowIfCancellationRequested();
-            using Bitmap capture = ScreenCaptureService.CaptureRegion(_settings.Region);
-            if (TryDetectShark(capture, out double score))
-                return score;
-
-            bestScore = Math.Max(bestScore, score);
-
-            int remainingMs = (int)(deadline - DateTime.UtcNow).TotalMilliseconds;
-            if (remainingMs <= 0)
-                break;
-
-            await SetStatusAsync($"Đang quét cá mập | Còn {remainingMs}ms | Khớp cao nhất {bestScore:P0}", force: true);
-
-            await Task.Delay(Math.Min(SharkScanIntervalMs, remainingMs), token);
-        }
-        while (DateTime.UtcNow < deadline);
-
-        return null;
-    }
-
-    private async Task BlockCastForSharkAsync(double score)
-    {
-        bool shouldAlert = Interlocked.Exchange(ref _sharkAlertRaised, 1) == 0;
-        string message = $"Đã phát hiện cá mập ({score:P0}) - đang chặn phím {_settings.FinalKey}, module vẫn chạy";
-        await SetStatusAsync(message, force: true);
-        if (shouldAlert)
-            RuaDaSoundEffectPlayer.Play(_settings.CastPromptSoundEffect);
     }
 
     private async Task<bool?> VerifyCastPromptAsync(DateTime castPressedUtc, CancellationToken token)
@@ -451,14 +334,12 @@ public partial class CauCaView : UserControl
         DateTime scanStart = castPressedUtc.AddMilliseconds(scanDelayMs);
         int waitForScanMs = (int)Math.Ceiling((scanStart - DateTime.UtcNow).TotalMilliseconds);
         if (waitForScanMs > 0)
-            await DelayWithStatusAsync(waitForScanMs, "Đã quăng mồi - chờ OCR [E]", token);
+            await Task.Delay(waitForScanMs, token);
 
         DateTime deadline = DateTime.UtcNow.AddMilliseconds(CastPromptScanDurationMs);
         do
         {
             token.ThrowIfCancellationRequested();
-            int remainingBeforeScanMs = Math.Max(0, (int)(deadline - DateTime.UtcNow).TotalMilliseconds);
-            await SetStatusAsync($"Đang OCR ký tự [E] | Còn {remainingBeforeScanMs}ms", force: true);
             StopDetectionResult result = await Task.Run(
                 () => detector.DetectText("E", _settings.CastPromptOcrRegion),
                 token);
@@ -474,24 +355,6 @@ public partial class CauCaView : UserControl
         while (DateTime.UtcNow < deadline);
 
         return false;
-    }
-
-    private async Task DelayWithStatusAsync(int durationMs, string stage, CancellationToken token)
-    {
-        if (durationMs <= 0)
-            return;
-
-        DateTime deadline = DateTime.UtcNow.AddMilliseconds(durationMs);
-        while (true)
-        {
-            token.ThrowIfCancellationRequested();
-            int remainingMs = (int)Math.Ceiling((deadline - DateTime.UtcNow).TotalMilliseconds);
-            if (remainingMs <= 0)
-                return;
-
-            await SetStatusAsync($"{stage} | Còn {remainingMs}ms", force: true);
-            await Task.Delay(Math.Min(100, remainingMs), token);
-        }
     }
 
     private async void SelectRegion_Click(object? sender, RoutedEventArgs e)
@@ -612,8 +475,6 @@ public partial class CauCaView : UserControl
         _scanCancellation?.Dispose();
         _scanCancellation = null;
         _isScanning = false;
-        _waitForArrowPromptClear = false;
-        CloseArrowHud();
         UpdateFishingAlertOverrides();
     }
 
@@ -637,7 +498,6 @@ public partial class CauCaView : UserControl
         {
             ScanIntervalBox.Text = _settings.ScanInterval;
             MatchThresholdBox.Text = _settings.MatchThreshold;
-            SharkMatchThresholdBox.Text = _settings.SharkMatchThreshold;
             DetectDelayMinBox.Text = _settings.DetectDelayMin;
             DetectDelayMaxBox.Text = _settings.DetectDelayMax;
             KeyDelayMinBox.Text = _settings.KeyDelayMin;
@@ -649,8 +509,6 @@ public partial class CauCaView : UserControl
             EatKeyBox.Text = _settings.EatKey;
             EatThresholdBox.Text = _settings.EatThreshold;
             AutoDrinkCheckBox.IsChecked = _settings.AutoDrinkEnabled;
-            StopOnSharkCheckBox.IsChecked = _settings.StopOnSharkEnabled;
-            ArrowHudCheckBox.IsChecked = _settings.ArrowHudEnabled;
             DrinkKeyBox.Text = _settings.DrinkKey;
             DrinkThresholdBox.Text = _settings.DrinkThreshold;
             ConsumeDelayBox.Text = _settings.ConsumeDelay;
@@ -675,7 +533,6 @@ public partial class CauCaView : UserControl
         [
             ScanIntervalBox,
             MatchThresholdBox,
-            SharkMatchThresholdBox,
             DetectDelayMinBox,
             DetectDelayMaxBox,
             KeyDelayMinBox,
@@ -695,8 +552,6 @@ public partial class CauCaView : UserControl
 
         AutoEatCheckBox.PropertyChanged += AutoSaveCheckBoxChanged;
         AutoDrinkCheckBox.PropertyChanged += AutoSaveCheckBoxChanged;
-        StopOnSharkCheckBox.PropertyChanged += AutoSaveCheckBoxChanged;
-        ArrowHudCheckBox.PropertyChanged += AutoSaveCheckBoxChanged;
         CastPromptSoundComboBox.SelectionChanged += (_, _) =>
         {
             if (!_isLoadingUi)
@@ -724,7 +579,6 @@ public partial class CauCaView : UserControl
     {
         _settings.ScanInterval = ScanIntervalBox.Text ?? "200";
         _settings.MatchThreshold = MatchThresholdBox.Text ?? "80";
-        _settings.SharkMatchThreshold = SharkMatchThresholdBox.Text ?? "90";
         _settings.DetectDelayMin = DetectDelayMinBox.Text ?? "1000";
         _settings.DetectDelayMax = DetectDelayMaxBox.Text ?? "1500";
         _settings.KeyDelayMin = KeyDelayMinBox.Text ?? "50";
@@ -736,8 +590,6 @@ public partial class CauCaView : UserControl
         _settings.EatKey = EatKeyBox.Text ?? "D2";
         _settings.EatThreshold = EatThresholdBox.Text ?? "20";
         _settings.AutoDrinkEnabled = AutoDrinkCheckBox.IsChecked == true;
-        _settings.StopOnSharkEnabled = StopOnSharkCheckBox.IsChecked == true;
-        _settings.ArrowHudEnabled = ArrowHudCheckBox.IsChecked == true;
         _settings.DrinkKey = DrinkKeyBox.Text ?? "D3";
         _settings.DrinkThreshold = DrinkThresholdBox.Text ?? "20";
         _settings.ConsumeDelay = ConsumeDelayBox.Text ?? "6000";
@@ -751,49 +603,6 @@ public partial class CauCaView : UserControl
 
         _settings.Save();
         UpdateFishingAlertOverrides();
-        UpdateArrowHudState();
-    }
-
-    private void UpdateArrowHud(ScreenRegion region, int captureWidth, int captureHeight, List<ArrowDetectionResult> arrows)
-    {
-        if (!_isScanning || !_settings.ArrowHudEnabled)
-        {
-            CloseArrowHud();
-            return;
-        }
-
-        EnsureArrowHud();
-        _arrowHud?.ShowDetections(region, captureWidth, captureHeight, arrows);
-    }
-
-    private void UpdateArrowHudState()
-    {
-        if (!_isScanning || !_settings.ArrowHudEnabled)
-            CloseArrowHud();
-        else
-            EnsureArrowHud();
-    }
-
-    private void EnsureArrowHud()
-    {
-        if (_arrowHud != null)
-            return;
-
-        _arrowHud = new CauCaArrowHudWindow();
-        _arrowHud.Closed += (_, _) => _arrowHud = null;
-    }
-
-    private void ClearArrowHud()
-    {
-        _arrowHud?.ClearHighlights();
-    }
-
-    private void CloseArrowHud()
-    {
-        CauCaArrowHudWindow? window = _arrowHud;
-        _arrowHud = null;
-        if (window?.IsVisible == true)
-            window.Close();
     }
 
     private void UpdateFishingAlertOverrides()
@@ -940,31 +749,6 @@ public partial class CauCaView : UserControl
             return min;
 
         return Random.Shared.Next(min, max + 1);
-    }
-
-    private static double GetArrowResolutionScale(Bitmap capture, ScreenRegion region)
-    {
-        if (region.IsRelativeToFiveM && region.RelativeWidth > 0 && region.RelativeHeight > 0)
-        {
-            const double templateWidth = 2560.0;
-            const double templateHeight = 1440.0;
-            double referenceRegionWidth = region.RelativeWidth * templateWidth;
-            double referenceRegionHeight = region.RelativeHeight * templateHeight;
-            if (referenceRegionWidth > 0 && referenceRegionHeight > 0)
-            {
-                // This also accounts for App Capture frame size, DPI and window
-                // borders because it uses the bitmap that is actually matched.
-                return Math.Min(
-                    capture.Width / referenceRegionWidth,
-                    capture.Height / referenceRegionHeight);
-            }
-        }
-
-        FiveMWindowInfo? window = FiveMTargetService.CurrentWindow ?? FiveMTargetService.ResolveWindow();
-        if (window == null || window.ClientWidth <= 0 || window.ClientHeight <= 0)
-            return 1.0;
-
-        return Math.Min(window.ClientWidth / 2560.0, window.ClientHeight / 1440.0);
     }
 
     private static int ParseIntOrDefault(string? value, int defaultValue)

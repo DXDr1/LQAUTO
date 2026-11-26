@@ -92,12 +92,6 @@ public class CauCaSettings
 
     public string CastPromptSoundEffect { get; set; } = "1.mp3";
 
-    public bool StopOnSharkEnabled { get; set; } = true;
-
-    public string SharkMatchThreshold { get; set; } = "90";
-
-    public bool ArrowHudEnabled { get; set; }
-
     private static string FolderPath
     {
         get

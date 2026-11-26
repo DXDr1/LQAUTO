@@ -19,18 +19,15 @@ public class ArrowDetectionResult
     public double Score { get; set; }
 
     public double Scale { get; set; } = 1.0;
-
-    public int Width { get; set; }
-
-    public int Height { get; set; }
 }
 
 
 public class ArrowDetector
 {
+    private const double MinScale = 0.60;
+    private const double MaxScale = 1.50;
+    private const double ScaleStep = 0.05;
     private readonly List<ArrowTemplate> _templates = new();
-
-    public double LastBestScore { get; private set; }
 
     public ArrowDetector()
     {
@@ -45,12 +42,13 @@ public class ArrowDetector
         return _templates.Count > 0;
     }
 
-    public List<ArrowDetectionResult> DetectArrows(Bitmap screenshot, double matchThreshold, double resolutionScale)
+    public List<ArrowDetectionResult> DetectArrows(Bitmap screenshot, double matchThreshold)
     {
-        LastBestScore = 0;
+        List<ArrowDetectionResult> results = new List<ArrowDetectionResult>();
+
         if (_templates.Count == 0)
         {
-            return new List<ArrowDetectionResult>();
+            return results;
         }
 
         using Mat source = BitmapConverter.ToMat(screenshot);
@@ -58,17 +56,14 @@ public class ArrowDetector
 
         if (sourceGray.Empty())
         {
-            return new List<ArrowDetectionResult>();
+            return results;
         }
 
-        List<ArrowDetectionResult> bestPartial = new();
-        foreach (double scale in BuildResolutionScaleList(resolutionScale))
+        foreach (ArrowTemplate arrowTemplate in _templates)
         {
-            List<ArrowDetectionResult> scaleResults = new();
-            foreach (ArrowTemplate arrowTemplate in _templates)
+            foreach (double scale in BuildScaleList())
             {
-                Mat scaledTemplate = GetScaledTemplate(arrowTemplate, scale);
-                Mat scaledMask = GetScaledMask(arrowTemplate, scale);
+                using Mat scaledTemplate = ResizeTemplate(arrowTemplate.Image, scale);
 
                 if (scaledTemplate.Empty())
                 {
@@ -86,47 +81,38 @@ public class ArrowDetector
                     sourceGray,
                     scaledTemplate,
                     matchResult,
-                    TemplateMatchModes.SqDiffNormed,
-                    scaledMask);
+                    TemplateMatchModes.CCoeffNormed);
 
-                int maxMatchesPerTemplateScale = 5;
+                int maxMatchesPerTemplateScale = 10;
                 int foundCount = 0;
 
                 while (foundCount < maxMatchesPerTemplateScale)
                 {
                     Cv2.MinMaxLoc(
                         matchResult,
-                        out double minVal,
                         out _,
-                        out OpenCvSharp.Point minLoc,
-                        out _);
+                        out double maxVal,
+                        out _,
+                        out OpenCvSharp.Point maxLoc);
 
-                    if (!double.IsFinite(minVal) || minVal < 0)
-                        break;
-
-                    double score = 1.0 - Math.Min(1.0, minVal);
-                    LastBestScore = Math.Max(LastBestScore, score);
-
-                    if (score < matchThreshold)
+                    if (maxVal < matchThreshold)
                     {
                         break;
                     }
 
-                    scaleResults.Add(new ArrowDetectionResult
+                    results.Add(new ArrowDetectionResult
                     {
                         Direction = arrowTemplate.Direction,
-                        X = minLoc.X,
-                        Y = minLoc.Y,
-                        Score = score,
-                        Scale = scale,
-                        Width = scaledTemplate.Width,
-                        Height = scaledTemplate.Height
+                        X = maxLoc.X,
+                        Y = maxLoc.Y,
+                        Score = maxVal,
+                        Scale = scale
                     });
 
                     foundCount++;
 
-                    int clearLeft = Math.Max(0, minLoc.X - scaledTemplate.Width / 2);
-                    int clearTop = Math.Max(0, minLoc.Y - scaledTemplate.Height / 2);
+                    int clearLeft = Math.Max(0, maxLoc.X - scaledTemplate.Width / 2);
+                    int clearTop = Math.Max(0, maxLoc.Y - scaledTemplate.Height / 2);
                     int clearWidth = Math.Min(scaledTemplate.Width * 2, matchResult.Width - clearLeft);
                     int clearHeight = Math.Min(scaledTemplate.Height * 2, matchResult.Height - clearTop);
 
@@ -136,57 +122,12 @@ public class ArrowDetector
                     }
 
                     Rect clearRect = new Rect(clearLeft, clearTop, clearWidth, clearHeight);
-                    Cv2.Rectangle(matchResult, clearRect, new Scalar(1), -1);
+                    Cv2.Rectangle(matchResult, clearRect, new Scalar(0), -1);
                 }
             }
-
-            List<ArrowDetectionResult> merged = MergeAndSortResults(scaleResults);
-            if (merged.Count == 5)
-                return merged;
-
-            if (IsBetterPartial(merged, bestPartial))
-                bestPartial = merged;
         }
 
-        return bestPartial;
-    }
-
-    private static IEnumerable<double> BuildResolutionScaleList(double resolutionScale)
-    {
-        double exact = Math.Round(Math.Clamp(resolutionScale, 0.40, 2.00), 3);
-        yield return exact;
-        yield return Math.Round(Math.Clamp(exact - 0.02, 0.40, 2.00), 3);
-        yield return Math.Round(Math.Clamp(exact + 0.02, 0.40, 2.00), 3);
-    }
-
-    private static Mat GetScaledTemplate(ArrowTemplate template, double scale)
-    {
-        if (!template.ScaledImages.TryGetValue(scale, out Mat? scaled))
-        {
-            scaled = ResizeTemplate(template.Image, scale);
-            template.ScaledImages[scale] = scaled;
-        }
-
-        return scaled;
-    }
-
-    private static Mat GetScaledMask(ArrowTemplate template, double scale)
-    {
-        if (!template.ScaledMasks.TryGetValue(scale, out Mat? scaled))
-        {
-            scaled = ResizeTemplate(template.Mask, scale, InterpolationFlags.Nearest);
-            template.ScaledMasks[scale] = scaled;
-        }
-
-        return scaled;
-    }
-
-    private static bool IsBetterPartial(List<ArrowDetectionResult> candidate, List<ArrowDetectionResult> current)
-    {
-        if (candidate.Count != current.Count)
-            return candidate.Count > current.Count;
-
-        return candidate.Sum(item => item.Score) > current.Sum(item => item.Score);
+        return MergeAndSortResults(results);
     }
 
     private static List<ArrowDetectionResult> MergeAndSortResults(List<ArrowDetectionResult> results)
@@ -232,31 +173,15 @@ public class ArrowDetector
         }
 
         Mat gray = ConvertToGray(template);
-        Mat mask;
-        if (template.Channels() == 4)
-        {
-            mask = new Mat();
-            Cv2.ExtractChannel(template, mask, 3);
-            // At lower resolutions, translucent edge pixels are composited with
-            // the game background and no longer retain the template RGB value.
-            // Match only the solid arrow body; transparent/soft fringe pixels
-            // are treated as absent.
-            Cv2.Threshold(mask, mask, 160, 255, ThresholdTypes.Binary);
-        }
-        else
-        {
-            mask = new Mat(template.Size(), MatType.CV_8UC1, Scalar.All(255));
-        }
 
         _templates.Add(new ArrowTemplate
         {
             Direction = direction,
-            Image = gray,
-            Mask = mask
+            Image = gray
         });
     }
 
-    private static Mat ResizeTemplate(Mat template, double scale, InterpolationFlags interpolation = InterpolationFlags.Area)
+    private static Mat ResizeTemplate(Mat template, double scale)
     {
         int width = Math.Max(1, (int)Math.Round(template.Width * scale));
         int height = Math.Max(1, (int)Math.Round(template.Height * scale));
@@ -267,9 +192,22 @@ public class ArrowDetector
         }
 
         Mat resized = new Mat();
-        Cv2.Resize(template, resized, new OpenCvSharp.Size(width, height), 0, 0, interpolation);
+        Cv2.Resize(template, resized, new OpenCvSharp.Size(width, height), 0, 0, InterpolationFlags.Area);
 
         return resized;
+    }
+
+    private static double[] BuildScaleList()
+    {
+        int count = (int)Math.Round((MaxScale - MinScale) / ScaleStep) + 1;
+        double[] scales = new double[count];
+
+        for (int index = 0; index < count; index++)
+        {
+            scales[index] = Math.Round(MinScale + ScaleStep * index, 2);
+        }
+
+        return scales;
     }
 
     private static Mat ConvertToGray(Mat source)
@@ -345,11 +283,5 @@ public class ArrowDetector
         public string Direction { get; set; } = string.Empty;
 
         public Mat Image { get; set; } = new Mat();
-
-        public Mat Mask { get; set; } = new Mat();
-
-        public Dictionary<double, Mat> ScaledImages { get; } = new();
-
-        public Dictionary<double, Mat> ScaledMasks { get; } = new();
     }
 }

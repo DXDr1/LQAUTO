@@ -92,6 +92,8 @@ public class CauCaSettings
 
     public string CastPromptSoundEffect { get; set; } = "1.mp3";
 
+    public bool StopOnSharkEnabled { get; set; } = true;
+
     private static string FolderPath
     {
         get

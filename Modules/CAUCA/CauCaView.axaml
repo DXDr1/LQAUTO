@@ -124,6 +124,12 @@
                             <StackPanel Grid.Column="1" Spacing="6"><TextBlock Classes="fieldLabel" Text="CHU KỲ QUÉT (MS)"/><TextBox x:Name="ScanIntervalBox" Text="200"/></StackPanel>
                         </Grid>
                         <Border Classes="inset" Padding="12">
+                            <StackPanel Spacing="5">
+                                <CheckBox x:Name="StopOnSharkCheckBox" Content="DỪNG KHI PHÁT HIỆN CÁ MẬP" IsChecked="True"/>
+                                <TextBlock Classes="fieldLabel" Text="Quét trong 2 giây sau khi bấm xong mũi tên; thấy cá mập sẽ huỷ quăng mồi và cảnh báo." TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="inset" Padding="12">
                             <StackPanel Spacing="8">
                                 <TextBlock Classes="fieldLabel" Text="ÂM BÁO KHI KHÔNG THẤY [E]"/>
                                 <Grid ColumnDefinitions="*,42,Auto" ColumnSpacing="8">

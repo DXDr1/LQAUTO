@@ -19,6 +19,10 @@ public class ArrowDetectionResult
     public double Score { get; set; }
 
     public double Scale { get; set; } = 1.0;
+
+    public int Width { get; set; }
+
+    public int Height { get; set; }
 }
 
 
@@ -114,7 +118,9 @@ public class ArrowDetector
                         X = minLoc.X,
                         Y = minLoc.Y,
                         Score = score,
-                        Scale = scale
+                        Scale = scale,
+                        Width = scaledTemplate.Width,
+                        Height = scaledTemplate.Height
                     });
 
                     foundCount++;
@@ -231,9 +237,11 @@ public class ArrowDetector
         {
             mask = new Mat();
             Cv2.ExtractChannel(template, mask, 3);
-            // Alpha 0 means the pixel does not exist and must not participate
-            // in template matching. Keep every visible anti-aliased pixel.
-            Cv2.Threshold(mask, mask, 0, 255, ThresholdTypes.Binary);
+            // At lower resolutions, translucent edge pixels are composited with
+            // the game background and no longer retain the template RGB value.
+            // Match only the solid arrow body; transparent/soft fringe pixels
+            // are treated as absent.
+            Cv2.Threshold(mask, mask, 160, 255, ThresholdTypes.Binary);
         }
         else
         {

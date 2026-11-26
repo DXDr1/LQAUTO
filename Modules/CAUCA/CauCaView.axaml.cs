@@ -42,6 +42,7 @@ public partial class CauCaView : UserControl
     private DateTime _lastStatusUpdateUtc = DateTime.MinValue;
     private int _sharkAlertRaised;
     private bool _waitForArrowPromptClear;
+    private CauCaArrowHudWindow? _arrowHud;
 
     public bool IsScanning => _isScanning;
 
@@ -159,6 +160,7 @@ public partial class CauCaView : UserControl
         Interlocked.Exchange(ref _sharkAlertRaised, 0);
         UpdateFishingAlertOverrides();
         StatusText.Text = "Đang quét...";
+        UpdateArrowHudState();
 
         _ = ScanLoopAsync(_scanCancellation.Token);
         return true;
@@ -205,7 +207,7 @@ public partial class CauCaView : UserControl
                     continue;
                 }
 
-                double resolutionScale = GetArrowResolutionScale();
+                double resolutionScale = GetArrowResolutionScale(capture, scanRegion);
                 List<ArrowDetectionResult> arrows = detector.DetectArrows(capture, matchThreshold, resolutionScale);
                 int liveArrowScorePercent = (int)Math.Round(detector.LastBestScore * 100.0);
                 double frameAgeMs = Stopwatch.GetElapsedTime(frameStartedAt).TotalMilliseconds;
@@ -214,6 +216,8 @@ public partial class CauCaView : UserControl
                     await SetStatusAsync($"Bỏ frame mũi tên cũ ({frameAgeMs:0}ms), đang quét frame mới", force: true);
                     continue;
                 }
+
+                UpdateArrowHud(scanRegion, capture.Width, capture.Height, arrows);
 
                 string scaleText = GetBestArrowScaleText(arrows);
 
@@ -276,6 +280,7 @@ public partial class CauCaView : UserControl
             await DelayWithStatusAsync(detectDelay, "Đã thấy mũi tên - chuẩn bị bấm", token);
             await SetStatusAsync($"Đang bấm {arrows.Count} mũi tên: {FormatArrows(arrows)}", force: true);
             await KeyboardInputService.PressArrowSequenceAsync(arrows, keyDelayMin, keyDelayMax, token);
+            ClearArrowHud();
 
             int finalKeyDelay = RandomRange(afterDelayMin, afterDelayMax);
             await SetStatusAsync($"Đã bấm xong mũi tên - quét cá mập trong {finalKeyDelay}ms", force: true);
@@ -608,6 +613,7 @@ public partial class CauCaView : UserControl
         _scanCancellation = null;
         _isScanning = false;
         _waitForArrowPromptClear = false;
+        CloseArrowHud();
         UpdateFishingAlertOverrides();
     }
 
@@ -644,6 +650,7 @@ public partial class CauCaView : UserControl
             EatThresholdBox.Text = _settings.EatThreshold;
             AutoDrinkCheckBox.IsChecked = _settings.AutoDrinkEnabled;
             StopOnSharkCheckBox.IsChecked = _settings.StopOnSharkEnabled;
+            ArrowHudCheckBox.IsChecked = _settings.ArrowHudEnabled;
             DrinkKeyBox.Text = _settings.DrinkKey;
             DrinkThresholdBox.Text = _settings.DrinkThreshold;
             ConsumeDelayBox.Text = _settings.ConsumeDelay;
@@ -689,6 +696,7 @@ public partial class CauCaView : UserControl
         AutoEatCheckBox.PropertyChanged += AutoSaveCheckBoxChanged;
         AutoDrinkCheckBox.PropertyChanged += AutoSaveCheckBoxChanged;
         StopOnSharkCheckBox.PropertyChanged += AutoSaveCheckBoxChanged;
+        ArrowHudCheckBox.PropertyChanged += AutoSaveCheckBoxChanged;
         CastPromptSoundComboBox.SelectionChanged += (_, _) =>
         {
             if (!_isLoadingUi)
@@ -729,6 +737,7 @@ public partial class CauCaView : UserControl
         _settings.EatThreshold = EatThresholdBox.Text ?? "20";
         _settings.AutoDrinkEnabled = AutoDrinkCheckBox.IsChecked == true;
         _settings.StopOnSharkEnabled = StopOnSharkCheckBox.IsChecked == true;
+        _settings.ArrowHudEnabled = ArrowHudCheckBox.IsChecked == true;
         _settings.DrinkKey = DrinkKeyBox.Text ?? "D3";
         _settings.DrinkThreshold = DrinkThresholdBox.Text ?? "20";
         _settings.ConsumeDelay = ConsumeDelayBox.Text ?? "6000";
@@ -742,6 +751,49 @@ public partial class CauCaView : UserControl
 
         _settings.Save();
         UpdateFishingAlertOverrides();
+        UpdateArrowHudState();
+    }
+
+    private void UpdateArrowHud(ScreenRegion region, int captureWidth, int captureHeight, List<ArrowDetectionResult> arrows)
+    {
+        if (!_isScanning || !_settings.ArrowHudEnabled)
+        {
+            CloseArrowHud();
+            return;
+        }
+
+        EnsureArrowHud();
+        _arrowHud?.ShowDetections(region, captureWidth, captureHeight, arrows);
+    }
+
+    private void UpdateArrowHudState()
+    {
+        if (!_isScanning || !_settings.ArrowHudEnabled)
+            CloseArrowHud();
+        else
+            EnsureArrowHud();
+    }
+
+    private void EnsureArrowHud()
+    {
+        if (_arrowHud != null)
+            return;
+
+        _arrowHud = new CauCaArrowHudWindow();
+        _arrowHud.Closed += (_, _) => _arrowHud = null;
+    }
+
+    private void ClearArrowHud()
+    {
+        _arrowHud?.ClearHighlights();
+    }
+
+    private void CloseArrowHud()
+    {
+        CauCaArrowHudWindow? window = _arrowHud;
+        _arrowHud = null;
+        if (window?.IsVisible == true)
+            window.Close();
     }
 
     private void UpdateFishingAlertOverrides()
@@ -890,15 +942,29 @@ public partial class CauCaView : UserControl
         return Random.Shared.Next(min, max + 1);
     }
 
-    private static double GetArrowResolutionScale()
+    private static double GetArrowResolutionScale(Bitmap capture, ScreenRegion region)
     {
+        if (region.IsRelativeToFiveM && region.RelativeWidth > 0 && region.RelativeHeight > 0)
+        {
+            const double templateWidth = 2560.0;
+            const double templateHeight = 1440.0;
+            double referenceRegionWidth = region.RelativeWidth * templateWidth;
+            double referenceRegionHeight = region.RelativeHeight * templateHeight;
+            if (referenceRegionWidth > 0 && referenceRegionHeight > 0)
+            {
+                // This also accounts for App Capture frame size, DPI and window
+                // borders because it uses the bitmap that is actually matched.
+                return Math.Min(
+                    capture.Width / referenceRegionWidth,
+                    capture.Height / referenceRegionHeight);
+            }
+        }
+
         FiveMWindowInfo? window = FiveMTargetService.CurrentWindow ?? FiveMTargetService.ResolveWindow();
         if (window == null || window.ClientWidth <= 0 || window.ClientHeight <= 0)
             return 1.0;
 
-        const double templateWidth = 2560.0;
-        const double templateHeight = 1440.0;
-        return Math.Min(window.ClientWidth / templateWidth, window.ClientHeight / templateHeight);
+        return Math.Min(window.ClientWidth / 2560.0, window.ClientHeight / 1440.0);
     }
 
     private static int ParseIntOrDefault(string? value, int defaultValue)

@@ -126,7 +126,8 @@
                         <Border Classes="inset" Padding="12">
                             <StackPanel Spacing="5">
                                 <CheckBox x:Name="StopOnSharkCheckBox" Content="DỪNG KHI PHÁT HIỆN CÁ MẬP" IsChecked="True"/>
-                                <TextBlock Classes="fieldLabel" Text="Quét trong 2 giây sau khi bấm xong mũi tên; thấy cá mập sẽ huỷ quăng mồi và cảnh báo." TextWrapping="Wrap"/>
+                                <CheckBox x:Name="ArrowHudCheckBox" Content="HUD HIGHLIGHT MŨI TÊN" IsChecked="False"/>
+                                <TextBlock Classes="fieldLabel" Text="HUD đánh dấu từng mũi tên đạt ngưỡng kèm hướng và score, không cần đủ 5." TextWrapping="Wrap"/>
                             </StackPanel>
                         </Border>
                         <Border Classes="inset" Padding="12">

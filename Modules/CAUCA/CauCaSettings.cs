@@ -96,6 +96,8 @@ public class CauCaSettings
 
     public string SharkMatchThreshold { get; set; } = "90";
 
+    public bool ArrowHudEnabled { get; set; }
+
     private static string FolderPath
     {
         get

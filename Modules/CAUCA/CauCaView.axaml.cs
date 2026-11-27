@@ -302,10 +302,9 @@ public partial class CauCaView : UserControl
             if (sharkDetected)
             {
                 RuaDaSoundEffectPlayer.Play(_settings.CastPromptSoundEffect);
-                await SetStatusAsync($"CÁ MẬP TRUE ({sharkScore:P0}) | Đã dừng tại loop #{loop}", force: true);
-                await SetActivityAsync("P7", "Đã phát hiện cá mập", $"Loop #{loop} bị ngừng • đã phát cảnh báo 1 lần • không bắt đầu loop mới");
-                StopScanningAfterShark();
-                return false;
+                await SetStatusAsync($"CÁ MẬP TRUE ({sharkScore:P0}) | Đã bỏ phím cuối của loop #{loop}", force: true);
+                await SetActivityAsync("P10", "Kết thúc loop do có cá mập", $"Loop #{loop} • không bấm phím cuối • đã cảnh báo 1 lần • module tiếp tục chạy");
+                return true;
             }
 
             List<string> consumed = await SatisfyFoodAndWaterAsync(loop, token);
@@ -453,16 +452,6 @@ public partial class CauCaView : UserControl
                 }
             }
         }
-    }
-
-    private void StopScanningAfterShark()
-    {
-        _isScanning = false;
-        _waitForArrowPromptClear = false;
-        _scanCancellation?.Dispose();
-        _scanCancellation = null;
-        CloseArrowHud();
-        UpdateFishingAlertOverrides();
     }
 
     private static string FormatPercent(int? value) => value.HasValue ? $"{value.Value}%" : "N/A";

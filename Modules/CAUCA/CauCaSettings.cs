@@ -58,7 +58,11 @@ public class CauCaSettings
 
     public string ScanInterval { get; set; } = "200";
 
-    public string MatchThreshold { get; set; } = "100";
+    public string MatchThreshold { get; set; } = "80";
+
+    public string SharkMatchThreshold { get; set; } = "90";
+
+    public string OcrMatchThreshold { get; set; } = "80";
 
     public string DetectDelayMin { get; set; } = "1000";
 
@@ -91,6 +95,10 @@ public class CauCaSettings
     public ScreenRegion? CastPromptOcrRegion { get; set; }
 
     public string CastPromptSoundEffect { get; set; } = "1.mp3";
+
+    public bool ArrowHudEnabled { get; set; } = true;
+
+    public bool SharkDetectionEnabled { get; set; } = true;
 
     private static string FolderPath
     {

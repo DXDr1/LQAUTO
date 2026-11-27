@@ -16,6 +16,10 @@ public class ArrowDetectionResult
 
     public int Y { get; set; }
 
+    public int Width { get; set; }
+
+    public int Height { get; set; }
+
     public double Score { get; set; }
 
     public double Scale { get; set; } = 1.0;
@@ -105,6 +109,8 @@ public class ArrowDetector
                         Direction = arrowTemplate.Direction,
                         X = maxLoc.X,
                         Y = maxLoc.Y,
+                        Width = scaledTemplate.Width,
+                        Height = scaledTemplate.Height,
                         Score = maxVal,
                         Scale = scale
                     });

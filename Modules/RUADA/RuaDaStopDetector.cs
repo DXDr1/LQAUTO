@@ -33,7 +33,7 @@ public sealed class RuaDaStopDetector : IDisposable
         return DetectText("LOI", scanRegion);
     }
 
-    public StopDetectionResult DetectText(string expectedText, ScreenRegion? scanRegion)
+    public StopDetectionResult DetectText(string expectedText, ScreenRegion? scanRegion, double minConfidence = 0)
     {
         try
         {
@@ -54,19 +54,20 @@ public sealed class RuaDaStopDetector : IDisposable
             // unrelated bright HUD shapes that merely resemble the letter.
             EnsurePaddleEngine();
 
-            (string text, Rectangle? textBox) = ReadFastText(bitmap, normalizedExpected);
-            if (!ContainsExpectedText(text, normalizedExpected) && (DateTime.UtcNow - _lastFullOcrUtc).TotalMilliseconds >= 650)
+            double threshold = Math.Clamp(minConfidence, 0, 1);
+            (string text, Rectangle? textBox, double score) = ReadFastText(bitmap, normalizedExpected, threshold);
+            if ((!ContainsExpectedText(text, normalizedExpected) || score < threshold) && (DateTime.UtcNow - _lastFullOcrUtc).TotalMilliseconds >= 650)
             {
                 _lastFullOcrUtc = DateTime.UtcNow;
-                text = ReadFullText(bitmap);
+                (text, score) = ReadFullText(bitmap);
             }
 
             string normalized = NormalizeOcrText(text);
-            bool found = normalized.Contains(normalizedExpected, StringComparison.Ordinal);
+            bool found = normalized.Contains(normalizedExpected, StringComparison.Ordinal) && score >= threshold;
 
             return (found
-                    ? StopDetectionResult.Found(1, textBox?.X ?? 0, textBox?.Y ?? 0, textBox?.Width ?? 0, textBox?.Height ?? 0)
-                    : StopDetectionResult.NotFound(0))
+                    ? StopDetectionResult.Found(score, textBox?.X ?? 0, textBox?.Y ?? 0, textBox?.Width ?? 0, textBox?.Height ?? 0)
+                    : StopDetectionResult.NotFound(score))
                 .WithScanRegion(region);
         }
         catch
@@ -95,7 +96,7 @@ public sealed class RuaDaStopDetector : IDisposable
         };
     }
 
-    private (string Text, Rectangle? TextBox) ReadFastText(Bitmap bitmap, string normalizedExpected)
+    private (string Text, Rectangle? TextBox, double Score) ReadFastText(Bitmap bitmap, string normalizedExpected, double minConfidence)
     {
         foreach (Rectangle box in FindCandidateTextBoxes(bitmap).Take(5))
         {
@@ -107,20 +108,21 @@ public sealed class RuaDaStopDetector : IDisposable
             using Mat source = BitmapToBgrMat(cropped);
             using Mat prepared = PrepareRecognitionMat(source);
 
-            string text = SharedPaddleOcrService.RunRecognition(prepared);
+            (string text, float score) = SharedPaddleOcrService.RunRecognitionWithScore(prepared);
 
-            if (ContainsExpectedText(text, normalizedExpected))
-                return (text, expanded);
+            if (ContainsExpectedText(text, normalizedExpected) && score >= minConfidence)
+                return (text, expanded, score);
         }
 
-        return (string.Empty, null);
+        return (string.Empty, null, 0);
     }
 
-    private string ReadFullText(Bitmap bitmap)
+    private (string Text, double Score) ReadFullText(Bitmap bitmap)
     {
         using Mat mat = BitmapToBgrMat(bitmap);
 
-        return SharedPaddleOcrService.RunFull(mat);
+        (string text, float score) = SharedPaddleOcrService.RunFullWithScore(mat);
+        return (text, score);
     }
 
     private static bool ContainsExpectedText(string? text, string normalizedExpected)

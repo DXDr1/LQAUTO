@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using OpenCvSharp;
 using Sdcb.PaddleInference;
@@ -44,6 +45,27 @@ public static class SharedPaddleOcrService
         lock (SyncRoot)
         {
             return _recognizer!.Run(image).Text ?? string.Empty;
+        }
+    }
+
+    public static (string Text, float Score) RunRecognitionWithScore(Mat image)
+    {
+        EnsureReady();
+        lock (SyncRoot)
+        {
+            PaddleOcrRecognizerResult result = _recognizer!.Run(image);
+            return (result.Text ?? string.Empty, result.Score);
+        }
+    }
+
+    public static (string Text, float Score) RunFullWithScore(Mat image)
+    {
+        EnsureReady();
+        lock (SyncRoot)
+        {
+            PaddleOcrResult result = _paddle!.Run(image);
+            float score = result.Regions.Length == 0 ? 0 : result.Regions.Max(region => region.Score);
+            return (result.Text ?? string.Empty, score);
         }
     }
 

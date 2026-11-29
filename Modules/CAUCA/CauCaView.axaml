@@ -86,24 +86,12 @@
             <Border Classes="panel" Padding="14">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
                     <StackPanel Spacing="12" VerticalAlignment="Top" MaxWidth="310">
-                        <StackPanel Spacing="3">
-                            <CheckBox x:Name="ArrowHudCheckBox"
-                                      Content="LÀM NỔI BẬT KẾT QUẢ NHẬN DIỆN"
-                                      IsChecked="True"/>
-                            <TextBlock Classes="fieldLabel"
-                                       Margin="26,0,0,0"
-                                       Text="Hiển thị khung tại vị trí mũi tên và chữ Cá Mập đã nhận diện."
-                                       TextWrapping="Wrap"/>
-                        </StackPanel>
-                        <StackPanel Spacing="3">
-                            <CheckBox x:Name="SharkDetectionCheckBox"
-                                      Content="TỰ ĐỘNG PHÁT HIỆN CÁ MẬP"
-                                      IsChecked="True"/>
-                            <TextBlock Classes="fieldLabel"
-                                       Margin="26,0,0,0"
-                                       Text="Nhận diện 10 loại cá hỗ trợ; Cá Mập sẽ ngăn bấm phím cuối."
-                                       TextWrapping="Wrap"/>
-                        </StackPanel>
+                        <CheckBox x:Name="ArrowHudCheckBox"
+                                  Content="HUD"
+                                  IsChecked="True"/>
+                        <CheckBox x:Name="SharkDetectionCheckBox"
+                                  Content="DỪNG QUĂNG MỒI KHI GẶP CÁ MẬP"
+                                  IsChecked="True"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Spacing="4">
                         <TextBlock Classes="eyebrow" Text="TIẾN TRÌNH REALTIME"/>
@@ -224,10 +212,9 @@
                         <Border Grid.Column="1" Height="1" Background="{DynamicResource AppDividerBrush}" VerticalAlignment="Center"/>
                         <TextBlock Grid.Column="2" Text="NÂNG CAO" Classes="eyebrow" VerticalAlignment="Center"/>
                     </Grid>
-                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <StackPanel Grid.Column="0" Spacing="6"><TextBlock Classes="fieldLabel" Text="ĐỘ KHỚP MŨI TÊN (%)"/><TextBox x:Name="MatchThresholdBox" Text="80"/></StackPanel>
-                        <StackPanel Grid.Column="1" Spacing="6"><TextBlock Classes="fieldLabel" Text="ĐỘ TIN CẬY CHỮ CÁ MẬP (%)"/><TextBox x:Name="SharkOcrConfidenceBox" Text="80"/></StackPanel>
-                        <StackPanel Grid.Column="2" Spacing="6"><TextBlock Classes="fieldLabel" Text="ĐỘ TIN CẬY OCR [E] (%)"/><TextBox x:Name="OcrMatchThresholdBox" Text="80"/></StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="6"><TextBlock Classes="fieldLabel" Text="ĐỘ TIN CẬY OCR [E] (%)"/><TextBox x:Name="OcrMatchThresholdBox" Text="80"/></StackPanel>
                     </Grid>
                     <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
                         <StackPanel Grid.Column="0" Spacing="6">

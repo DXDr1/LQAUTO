@@ -55,8 +55,14 @@ public partial class CauCaView : UserControl
     private long _scanCycle;
     private long _loopNumber;
     private bool _waitForArrowPromptClear;
+    private bool _stopAfterCurrentLoop;
+    private bool _stopOcrCheckInProgress;
+    private bool _moduleEnabled;
+    private int _currentPhase;
 
     public bool IsScanning => _isScanning;
+
+    public bool IsModuleEnabled => _moduleEnabled;
 
     public bool LastSharkDetected { get; private set; }
 
@@ -149,6 +155,15 @@ public partial class CauCaView : UserControl
     {
         SaveUiToSettings();
 
+        if (_isScanning)
+        {
+            _moduleEnabled = true;
+            _stopAfterCurrentLoop = false;
+            StatusText.Text = "Module đã bật lại • tiếp tục quét";
+            SetActivity("P1", "Tiếp tục module", "Đã hủy yêu cầu tắt sau loop");
+            return true;
+        }
+
         ArrowDetector? detector = GetReadyArrowDetector();
         if (detector == null)
         {
@@ -168,22 +183,19 @@ public partial class CauCaView : UserControl
             return false;
         }
 
-        if (_settings.SharkDetectionEnabled && _settings.SharkOcrRegion == null)
+        if (_settings.SharkOcrRegion == null)
         {
             StatusText.Text = "Vui lòng chọn vùng OCR thông tin cá trước";
             return false;
         }
 
-        if (_isScanning)
-        {
-            StatusText.Text = "Đang quét rồi";
-            return true;
-        }
-
         _scanCancellation = new CancellationTokenSource();
         _isScanning = true;
+        _moduleEnabled = true;
         LastSharkDetected = false;
         _waitForArrowPromptClear = false;
+        _stopAfterCurrentLoop = false;
+        _stopOcrCheckInProgress = false;
         UpdateFishingAlertOverrides();
         StatusText.Text = "Đang quét...";
         SetActivity("P1", "Quét mũi tên", "Đã nạp template • bắt đầu loop mới");
@@ -195,10 +207,101 @@ public partial class CauCaView : UserControl
 
     public void StopScanningFromModuleToggle()
     {
-        StopScanning();
         SaveUiToSettings();
-        StatusText.Text = "Đã dừng";
-        SetActivity("00", "Đã dừng", "HUD đã ẩn • không còn quét màn hình");
+        _moduleEnabled = false;
+
+        if (!_isScanning)
+        {
+            StopScanning();
+            StatusText.Text = "Đã dừng";
+            SetActivity("00", "Đã dừng", "HUD đã ẩn • không còn quét màn hình");
+            return;
+        }
+
+        if (_isScanning && _isPressingKeys && _currentPhase <= 5)
+        {
+            _stopAfterCurrentLoop = true;
+            StatusText.Text = $"MODULE ĐÃ TẮT • đang hoàn tất bấm phím loop #{_loopNumber}";
+            SetActivity("STOP", "Module đã chuyển sang OFF", $"Loop #{_loopNumber} chỉ tiếp tục đến hết P5 • bỏ qua P6–P10");
+            return;
+        }
+
+        if (_isScanning && _isPressingKeys)
+        {
+            StopScanning();
+            StatusText.Text = "MODULE ĐÃ TẮT • đã qua P5 nên dừng ngay";
+            SetActivity("00", "Đã dừng", "Không thực hiện thêm phase nào sau P5 • HUD đã ẩn");
+            return;
+        }
+
+        if (_stopOcrCheckInProgress)
+            return;
+
+        _stopOcrCheckInProgress = true;
+        StatusText.Text = "MODULE ĐÃ TẮT • đang kiểm tra OCR [E]";
+        SetActivity("STOP", "Module đã chuyển sang OFF", "Ngoài loop P4–P10 • tiến trình nền đang OCR [E]");
+        _ = CheckCastPromptBeforeStoppingAsync();
+    }
+
+    private async Task CheckCastPromptBeforeStoppingAsync()
+    {
+        try
+        {
+            StopDetectionResult result = StopDetectionResult.NotFound(0);
+            ScreenRegion? region = _settings.CastPromptOcrRegion;
+            RuaDaStopDetector? detector = GetReadyCastPromptDetector();
+
+            if (region != null && detector == null && _castPromptDetectorLoadTask != null)
+            {
+                try
+                {
+                    detector = await _castPromptDetectorLoadTask.WaitAsync(TimeSpan.FromSeconds(12));
+                    _castPromptDetector = detector;
+                }
+                catch
+                {
+                    detector = null;
+                }
+            }
+
+            if (region != null && detector != null)
+            {
+                double threshold = Math.Clamp(ParseDoubleOrDefault(_settings.OcrMatchThreshold, 80), 1, 100) / 100.0;
+                result = await Task.Run(() => detector.DetectText("E", region, threshold));
+                if (result.IsFound)
+                    await UpdateCastPromptHudAsync(region, result);
+            }
+
+            if (!_isScanning || _moduleEnabled)
+                return;
+
+            if (_isPressingKeys && _currentPhase > 5)
+            {
+                StopScanning();
+                await SetStatusAsync("MODULE ĐÃ TẮT • loop đã qua P5 nên dừng ngay", force: true);
+                await SetActivityAsync("00", "Đã dừng", "Không thực hiện thêm phase nào sau P5 • HUD đã ẩn");
+                return;
+            }
+
+            // A loop can begin while this one-shot OCR is running. In that race,
+            // finish only its arrow-key phase, then stop before P6.
+            if (_isPressingKeys || result.IsFound)
+            {
+                _stopAfterCurrentLoop = true;
+                string reason = result.IsFound ? "OCR [E] = DETECT" : "loop vừa bắt đầu";
+                await SetStatusAsync("MODULE ĐÃ TẮT • chờ hoàn tất bước bấm phím", force: true);
+                await SetActivityAsync("STOP", "Module đang OFF", $"{reason} • tiến trình nền chỉ tiếp tục đến hết P5");
+                return;
+            }
+
+            StopScanning();
+            await SetStatusAsync("OCR [E] không phát hiện • đã tắt module", force: true);
+            await SetActivityAsync("00", "Đã dừng ngay", "Không ở trong loop • OCR [E] = NOT DETECT • HUD đã ẩn");
+        }
+        finally
+        {
+            _stopOcrCheckInProgress = false;
+        }
     }
 
     private async Task ScanLoopAsync(CancellationToken token)
@@ -268,6 +371,14 @@ public partial class CauCaView : UserControl
                     await SetStatusAsync($"Mũi tên xuất hiện | Score: {bestScorePercent}% | Scale: {scaleText} | Arrows: {arrowText}");
                     await SetActivityAsync("P3", "Ghi thứ tự mũi tên", $"Loop #{loop} • {arrowText} • score {bestScorePercent}%");
                     bool continueToNextLoop = await RunFishingLoopAsync(loop, arrows.ToList(), token);
+                    if (_stopAfterCurrentLoop)
+                    {
+                        StopScanning();
+                        await SetStatusAsync($"Đã bấm xong phím của loop #{loop} và dừng hẳn", force: true);
+                        await SetActivityAsync("00", "Đã dừng sau P5", $"Loop #{loop} đã bấm xong chuỗi mũi tên • P6–P10 đã bỏ qua • HUD đã ẩn");
+                        return;
+                    }
+
                     if (!continueToNextLoop)
                         return;
                 }
@@ -319,16 +430,35 @@ public partial class CauCaView : UserControl
             }
             await ClearArrowHudAsync();
 
-            int finalKeyDelay = RandomRange(afterDelayMin, afterDelayMax);
-            (bool sharkDetected, double sharkScore) = await ScanForSharkAsync(loop, finalKeyDelay, token);
-
-            await SetActivityAsync("P7", "Đánh giá kết quả cá mập", $"Loop #{loop} • kết quả {(sharkDetected ? "TRUE" : "FALSE")} • score {sharkScore:P0}");
-            if (sharkDetected)
+            if (_stopAfterCurrentLoop)
             {
+                await SetActivityAsync("P5", "Đã bấm xong chuỗi phím", $"Loop #{loop} • yêu cầu tắt đang chờ • bỏ qua P6–P10");
+                return true;
+            }
+
+            int finalKeyDelay = RandomRange(afterDelayMin, afterDelayMax);
+            bool sharkDetected = await ScanForSharkAsync(loop, finalKeyDelay, token);
+            bool stopCastForShark = sharkDetected && _settings.SharkDetectionEnabled;
+
+            await SetActivityAsync(
+                "P7",
+                "Đánh giá tên cá",
+                $"Loop #{loop} • Cá Mập {(sharkDetected ? "TRUE" : "FALSE")} • dừng quăng mồi {(_settings.SharkDetectionEnabled ? "BẬT" : "TẮT")}");
+
+            if (sharkDetected)
                 RuaDaSoundEffectPlayer.Play(_settings.CastPromptSoundEffect);
-                await SetStatusAsync($"CÁ MẬP TRUE ({sharkScore:P0}) | Đã bỏ phím cuối của loop #{loop}", force: true);
+
+            if (stopCastForShark)
+            {
+                await SetStatusAsync($"CÁ MẬP TRUE | Đã bỏ phím cuối của loop #{loop}", force: true);
                 await SetActivityAsync("P10", "Kết thúc loop do có cá mập", $"Loop #{loop} • không bấm phím cuối • đã cảnh báo 1 lần • module tiếp tục chạy");
                 return true;
+            }
+
+            if (sharkDetected)
+            {
+                await SetStatusAsync($"CÁ MẬP TRUE | Đã cảnh báo • vẫn quăng mồi ở loop #{loop}", force: true);
+                await SetActivityAsync("P7", "Cá Mập TRUE nhưng vẫn tiếp tục", $"Loop #{loop} • đã cảnh báo 1 lần • chức năng dừng quăng mồi đang TẮT");
             }
 
             List<string> consumed = await SatisfyFoodAndWaterAsync(loop, token);
@@ -365,21 +495,9 @@ public partial class CauCaView : UserControl
         }
     }
 
-    private async Task<(bool Detected, double BestScore)> ScanForSharkAsync(long loop, int durationMs, CancellationToken token)
+    private async Task<bool> ScanForSharkAsync(long loop, int durationMs, CancellationToken token)
     {
         LastSharkDetected = false;
-        double bestScore = 0;
-        if (durationMs <= 0)
-        {
-            await SetActivityAsync("P6", "Không có thời gian quét cá mập", $"Loop #{loop} • thời gian chờ phím cuối = 0ms");
-            return (false, 0);
-        }
-
-        if (!_settings.SharkDetectionEnabled)
-        {
-            await DelayWithActivityAsync("P6", "Chờ phím cuối", durationMs, $"Loop #{loop} • quét cá mập đang TẮT", token);
-            return (false, 0);
-        }
 
         RuaDaStopDetector? detector = GetReadySharkTextDetector();
         if (detector == null && _sharkTextDetectorLoadTask != null)
@@ -399,15 +517,8 @@ public partial class CauCaView : UserControl
         {
             token.ThrowIfCancellationRequested();
             int remainingMs = Math.Max(0, (int)Math.Ceiling((deadline - DateTime.UtcNow).TotalMilliseconds));
-            if (!_settings.SharkDetectionEnabled)
-            {
-                await DelayWithActivityAsync("P6", "Chờ phím cuối", remainingMs, $"Loop #{loop} • quét cá mập vừa được TẮT", token);
-                return (false, bestScore);
-            }
+            await SetActivityAsync("P6", "Đang kiểm tra tên cá", $"Loop #{loop} • còn {remainingMs}ms • luôn quét tên cá");
 
-            await SetActivityAsync("P6", "Đang đọc chữ Cá Mập", $"Loop #{loop} • còn {remainingMs}ms • confidence tốt nhất {bestScore:P0}");
-
-            double confidence = Math.Clamp(ParseDoubleOrDefault(_settings.SharkOcrConfidence, 80), 1, 100) / 100.0;
             List<OcrTextDetectionResult> rawTexts = await Task.Run(
                 () => detector.DetectTextRegions(_settings.SharkOcrRegion),
                 token);
@@ -421,23 +532,21 @@ public partial class CauCaView : UserControl
             await UpdateOcrHudAsync(_settings.SharkOcrRegion, fishTexts);
             if (fishTexts.Count > 0)
             {
-                bestScore = Math.Max(bestScore, fishTexts.Max(item => item.Score));
                 await SetActivityAsync(
                     "P6",
                     "Đã đọc tên cá",
-                    $"Loop #{loop} • {string.Join(", ", fishTexts.Select(item => $"{item.Text} {item.Score:P0}"))}");
+                    $"Loop #{loop} • {string.Join(", ", fishTexts.Select(item => $"{item.Text}: {(string.Equals(item.Text, "Cá Mập", StringComparison.Ordinal) ? "TRUE" : "FALSE")}"))}");
             }
 
             OcrTextDetectionResult? sharkText = fishTexts
-                .Where(item => item.Score >= confidence && string.Equals(item.Text, "Cá Mập", StringComparison.Ordinal))
+                .Where(item => string.Equals(item.Text, "Cá Mập", StringComparison.Ordinal))
                 .OrderByDescending(item => item.Score)
                 .Cast<OcrTextDetectionResult?>()
                 .FirstOrDefault();
             if (sharkText.HasValue)
             {
-                bestScore = Math.Max(bestScore, sharkText.Value.Score);
                 LastSharkDetected = true;
-                return (true, bestScore);
+                return true;
             }
 
             remainingMs = (int)(deadline - DateTime.UtcNow).TotalMilliseconds;
@@ -448,7 +557,7 @@ public partial class CauCaView : UserControl
         }
         while (DateTime.UtcNow < deadline);
 
-        return (false, bestScore);
+        return false;
     }
 
     private static bool TryMatchFishName(string? ocrText, out string canonicalName)
@@ -579,7 +688,10 @@ public partial class CauCaView : UserControl
                     Math.Clamp(ParseDoubleOrDefault(_settings.OcrMatchThreshold, 80), 1, 100) / 100.0),
                 token);
             if (result.IsFound)
+            {
+                await UpdateCastPromptHudAsync(_settings.CastPromptOcrRegion, result);
                 return true;
+            }
 
             int remainingMs = (int)(deadline - DateTime.UtcNow).TotalMilliseconds;
             if (remainingMs <= 0)
@@ -710,7 +822,11 @@ public partial class CauCaView : UserControl
         _scanCancellation?.Dispose();
         _scanCancellation = null;
         _isScanning = false;
+        _moduleEnabled = false;
+        _currentPhase = 0;
         _waitForArrowPromptClear = false;
+        _stopAfterCurrentLoop = false;
+        _stopOcrCheckInProgress = false;
         LastSharkDetected = false;
         CloseArrowHud();
         UpdateFishingAlertOverrides();
@@ -730,6 +846,9 @@ public partial class CauCaView : UserControl
 
     private void SetActivity(string step, string title, string detail)
     {
+        if (step.Length >= 2 && step[0] == 'P' && int.TryParse(step.AsSpan(1), out int phase))
+            _currentPhase = phase;
+
         ActivityText.Text = $"[{step}] {title}\n{DateTime.Now:HH:mm:ss.fff}  {detail}";
     }
 
@@ -797,6 +916,20 @@ public partial class CauCaView : UserControl
         });
     }
 
+    private async Task UpdateCastPromptHudAsync(ScreenRegion region, StopDetectionResult result)
+    {
+        await Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            if (!_isScanning || !_settings.ArrowHudEnabled)
+                return;
+
+            _arrowHudWindow ??= new ArrowHudWindow();
+            if (!_arrowHudWindow.IsVisible)
+                _arrowHudWindow.Show();
+            _arrowHudWindow.UpdateCastPromptDetection(region, result);
+        });
+    }
+
     private void UpdateArrowHudVisibility()
     {
         if (!_isScanning || !_settings.ArrowHudEnabled)
@@ -826,7 +959,6 @@ public partial class CauCaView : UserControl
         {
             ScanIntervalBox.Text = _settings.ScanInterval;
             MatchThresholdBox.Text = _settings.MatchThreshold;
-            SharkOcrConfidenceBox.Text = _settings.SharkOcrConfidence;
             OcrMatchThresholdBox.Text = _settings.OcrMatchThreshold;
             DetectDelayMinBox.Text = _settings.DetectDelayMin;
             DetectDelayMaxBox.Text = _settings.DetectDelayMax;
@@ -866,7 +998,6 @@ public partial class CauCaView : UserControl
         [
             ScanIntervalBox,
             MatchThresholdBox,
-            SharkOcrConfidenceBox,
             OcrMatchThresholdBox,
             DetectDelayMinBox,
             DetectDelayMaxBox,
@@ -916,7 +1047,6 @@ public partial class CauCaView : UserControl
     {
         _settings.ScanInterval = ScanIntervalBox.Text ?? "200";
         _settings.MatchThreshold = MatchThresholdBox.Text ?? "80";
-        _settings.SharkOcrConfidence = SharkOcrConfidenceBox.Text ?? "80";
         _settings.OcrMatchThreshold = OcrMatchThresholdBox.Text ?? "80";
         _settings.DetectDelayMin = DetectDelayMinBox.Text ?? "1000";
         _settings.DetectDelayMax = DetectDelayMaxBox.Text ?? "1500";

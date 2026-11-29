@@ -60,8 +60,6 @@ public class CauCaSettings
 
     public string MatchThreshold { get; set; } = "80";
 
-    public string SharkOcrConfidence { get; set; } = "80";
-
     public string OcrMatchThreshold { get; set; } = "80";
 
     public string DetectDelayMin { get; set; } = "1000";

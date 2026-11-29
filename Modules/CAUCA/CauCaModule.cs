@@ -9,7 +9,7 @@ public class CauCaModule : IToolModule
 
     public string Name => "CÂU CÁ";
 
-    public bool IsRunning => _view?.IsScanning == true;
+    public bool IsRunning => _view?.IsModuleEnabled == true;
 
     public Control CreateView()
     {

@@ -59,7 +59,7 @@ public sealed class RuaDaStopDetector : IDisposable
             if ((!ContainsExpectedText(text, normalizedExpected) || score < threshold) && (DateTime.UtcNow - _lastFullOcrUtc).TotalMilliseconds >= 650)
             {
                 _lastFullOcrUtc = DateTime.UtcNow;
-                (text, score) = ReadFullText(bitmap);
+                (text, textBox, score) = ReadFullText(bitmap, normalizedExpected);
             }
 
             string normalized = NormalizeOcrText(text);
@@ -117,12 +117,28 @@ public sealed class RuaDaStopDetector : IDisposable
         return (string.Empty, null, 0);
     }
 
-    private (string Text, double Score) ReadFullText(Bitmap bitmap)
+    private (string Text, Rectangle? TextBox, double Score) ReadFullText(Bitmap bitmap, string normalizedExpected)
     {
         using Mat mat = BitmapToBgrMat(bitmap);
+        SharedOcrRegion[] regions = SharedPaddleOcrService.RunFullRegions(mat);
+        SharedOcrRegion? matched = regions
+            .Where(region => ContainsExpectedText(region.Text, normalizedExpected))
+            .OrderByDescending(region => region.Score)
+            .Cast<SharedOcrRegion?>()
+            .FirstOrDefault();
 
-        (string text, float score) = SharedPaddleOcrService.RunFullWithScore(mat);
-        return (text, score);
+        if (matched.HasValue)
+        {
+            Rect box = matched.Value.Rect.BoundingRect();
+            return (
+                matched.Value.Text,
+                ClampRectangle(new Rectangle(box.X, box.Y, box.Width, box.Height), bitmap.Width, bitmap.Height),
+                matched.Value.Score);
+        }
+
+        string combined = string.Join(" ", regions.Select(region => region.Text));
+        double bestScore = regions.Length == 0 ? 0 : regions.Max(region => region.Score);
+        return (combined, null, bestScore);
     }
 
     private static bool ContainsExpectedText(string? text, string normalizedExpected)

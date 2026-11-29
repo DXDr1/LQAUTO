@@ -69,6 +69,17 @@ public static class SharedPaddleOcrService
         }
     }
 
+    public static SharedOcrRegion[] RunFullRegions(Mat image)
+    {
+        EnsureReady();
+        lock (SyncRoot)
+        {
+            return _paddle!.Run(image).Regions
+                .Select(region => new SharedOcrRegion(region.Text ?? string.Empty, region.Score, region.Rect))
+                .ToArray();
+        }
+    }
+
     private static void WarmUpCore()
     {
         lock (SyncRoot)
@@ -102,3 +113,5 @@ public static class SharedPaddleOcrService
         }
     }
 }
+
+public readonly record struct SharedOcrRegion(string Text, float Score, RotatedRect Rect);

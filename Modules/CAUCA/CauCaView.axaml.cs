@@ -27,8 +27,8 @@ public partial class CauCaView : UserControl
     private CancellationTokenSource? _scanCancellation;
     private ArrowDetector? _arrowDetector;
     private Task<ArrowDetector>? _arrowDetectorLoadTask;
-    private SharkDetector? _sharkDetector;
-    private Task<SharkDetector>? _sharkDetectorLoadTask;
+    private RuaDaStopDetector? _sharkTextDetector;
+    private Task<RuaDaStopDetector>? _sharkTextDetectorLoadTask;
     private RuaDaStopDetector? _castPromptDetector;
     private Task<RuaDaStopDetector>? _castPromptDetectorLoadTask;
     private bool _isScanning;
@@ -53,31 +53,36 @@ public partial class CauCaView : UserControl
 
         _settings = CauCaSettings.Load();
         WarmUpArrowDetector();
-        WarmUpSharkDetector();
+        WarmUpSharkTextDetector();
         WarmUpCastPromptDetector();
         LoadSettingsToUi();
         BindAutoSaveEvents();
     }
 
-    private void WarmUpSharkDetector()
+    private void WarmUpSharkTextDetector()
     {
-        _sharkDetectorLoadTask ??= Task.Run(() => new SharkDetector());
-        _sharkDetectorLoadTask.ContinueWith(task =>
+        _sharkTextDetectorLoadTask ??= Task.Run(() =>
+        {
+            var detector = new RuaDaStopDetector();
+            detector.WarmUp();
+            return detector;
+        });
+        _sharkTextDetectorLoadTask.ContinueWith(task =>
         {
             if (task.Status == TaskStatus.RanToCompletion)
-                _sharkDetector = task.Result;
+                _sharkTextDetector = task.Result;
         });
     }
 
-    private SharkDetector? GetReadySharkDetector()
+    private RuaDaStopDetector? GetReadySharkTextDetector()
     {
-        if (_sharkDetector != null)
-            return _sharkDetector;
+        if (_sharkTextDetector != null)
+            return _sharkTextDetector;
 
-        if (_sharkDetectorLoadTask is { IsCompletedSuccessfully: true })
-            _sharkDetector = _sharkDetectorLoadTask.Result;
+        if (_sharkTextDetectorLoadTask is { IsCompletedSuccessfully: true })
+            _sharkTextDetector = _sharkTextDetectorLoadTask.Result;
 
-        return _sharkDetector;
+        return _sharkTextDetector;
     }
 
     private void WarmUpArrowDetector()
@@ -357,15 +362,15 @@ public partial class CauCaView : UserControl
             return (false, 0);
         }
 
-        SharkDetector? detector = GetReadySharkDetector();
-        if (detector == null && _sharkDetectorLoadTask != null)
+        RuaDaStopDetector? detector = GetReadySharkTextDetector();
+        if (detector == null && _sharkTextDetectorLoadTask != null)
         {
-            detector = await _sharkDetectorLoadTask.WaitAsync(TimeSpan.FromSeconds(5), token);
-            _sharkDetector = detector;
+            detector = await _sharkTextDetectorLoadTask.WaitAsync(TimeSpan.FromSeconds(12), token);
+            _sharkTextDetector = detector;
         }
 
-        if (detector == null || !detector.IsReady)
-            throw new InvalidOperationException("Không tải được template cá mập.");
+        if (detector == null)
+            throw new InvalidOperationException("Không khởi tạo được OCR chữ Cá Mập.");
 
         if (_settings.Region == null)
             throw new InvalidOperationException("Vùng quét cá mập chưa được cấu hình.");
@@ -381,15 +386,17 @@ public partial class CauCaView : UserControl
                 return (false, bestScore);
             }
 
-            await SetActivityAsync("P6", "Chờ phím cuối + quét cá mập", $"Loop #{loop} • còn {remainingMs}ms • best {bestScore:P0}");
+            await SetActivityAsync("P6", "Đang đọc chữ Cá Mập", $"Loop #{loop} • còn {remainingMs}ms • confidence tốt nhất {bestScore:P0}");
 
-            using Bitmap capture = ScreenCaptureService.CaptureRegion(_settings.Region);
-            double sharkThreshold = Math.Clamp(ParseDoubleOrDefault(_settings.SharkMatchThreshold, 90), 1, 100) / 100.0;
-            bool detected = detector.Detect(capture, sharkThreshold, out double score);
-            bestScore = Math.Max(bestScore, score);
-            if (detected)
+            double confidence = Math.Clamp(ParseDoubleOrDefault(_settings.SharkOcrConfidence, 80), 1, 100) / 100.0;
+            StopDetectionResult result = await Task.Run(
+                () => detector.DetectText("Cá Mập", _settings.Region, confidence),
+                token);
+            bestScore = Math.Max(bestScore, result.Score);
+            if (result.IsFound)
             {
                 LastSharkDetected = true;
+                await UpdateSharkHudAsync(_settings.Region, result);
                 return (true, bestScore);
             }
 
@@ -709,6 +716,20 @@ public partial class CauCaView : UserControl
         await Dispatcher.UIThread.InvokeAsync(() => _arrowHudWindow?.ClearDetections());
     }
 
+    private async Task UpdateSharkHudAsync(ScreenRegion region, StopDetectionResult result)
+    {
+        await Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            if (!_isScanning || !_settings.ArrowHudEnabled)
+                return;
+
+            _arrowHudWindow ??= new ArrowHudWindow();
+            if (!_arrowHudWindow.IsVisible)
+                _arrowHudWindow.Show();
+            _arrowHudWindow.UpdateSharkDetection(region, result);
+        });
+    }
+
     private void UpdateArrowHudVisibility()
     {
         if (!_isScanning || !_settings.ArrowHudEnabled)
@@ -738,7 +759,7 @@ public partial class CauCaView : UserControl
         {
             ScanIntervalBox.Text = _settings.ScanInterval;
             MatchThresholdBox.Text = _settings.MatchThreshold;
-            SharkMatchThresholdBox.Text = _settings.SharkMatchThreshold;
+            SharkOcrConfidenceBox.Text = _settings.SharkOcrConfidence;
             OcrMatchThresholdBox.Text = _settings.OcrMatchThreshold;
             DetectDelayMinBox.Text = _settings.DetectDelayMin;
             DetectDelayMaxBox.Text = _settings.DetectDelayMax;
@@ -777,7 +798,7 @@ public partial class CauCaView : UserControl
         [
             ScanIntervalBox,
             MatchThresholdBox,
-            SharkMatchThresholdBox,
+            SharkOcrConfidenceBox,
             OcrMatchThresholdBox,
             DetectDelayMinBox,
             DetectDelayMaxBox,
@@ -827,7 +848,7 @@ public partial class CauCaView : UserControl
     {
         _settings.ScanInterval = ScanIntervalBox.Text ?? "200";
         _settings.MatchThreshold = MatchThresholdBox.Text ?? "80";
-        _settings.SharkMatchThreshold = SharkMatchThresholdBox.Text ?? "90";
+        _settings.SharkOcrConfidence = SharkOcrConfidenceBox.Text ?? "80";
         _settings.OcrMatchThreshold = OcrMatchThresholdBox.Text ?? "80";
         _settings.DetectDelayMin = DetectDelayMinBox.Text ?? "1000";
         _settings.DetectDelayMax = DetectDelayMaxBox.Text ?? "1500";

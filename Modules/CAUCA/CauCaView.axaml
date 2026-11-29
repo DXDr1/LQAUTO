@@ -88,11 +88,11 @@
                     <StackPanel Spacing="12" VerticalAlignment="Top" MaxWidth="310">
                         <StackPanel Spacing="3">
                             <CheckBox x:Name="ArrowHudCheckBox"
-                                      Content="LÀM NỔI BẬT MŨI TÊN"
+                                      Content="LÀM NỔI BẬT KẾT QUẢ NHẬN DIỆN"
                                       IsChecked="True"/>
                             <TextBlock Classes="fieldLabel"
                                        Margin="26,0,0,0"
-                                       Text="Hiển thị khung tại vị trí các mũi tên đã nhận diện."
+                                       Text="Hiển thị khung tại vị trí mũi tên và chữ Cá Mập đã nhận diện."
                                        TextWrapping="Wrap"/>
                         </StackPanel>
                         <StackPanel Spacing="3">
@@ -101,7 +101,7 @@
                                       IsChecked="True"/>
                             <TextBlock Classes="fieldLabel"
                                        Margin="26,0,0,0"
-                                       Text="Kiểm tra cá mập trước khi tiếp tục quăng mồi."
+                                       Text="Đọc chữ “Cá Mập” trước khi tiếp tục quăng mồi."
                                        TextWrapping="Wrap"/>
                         </StackPanel>
                     </StackPanel>
@@ -212,7 +212,7 @@
                     </Grid>
                     <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
                         <StackPanel Grid.Column="0" Spacing="6"><TextBlock Classes="fieldLabel" Text="ĐỘ KHỚP MŨI TÊN (%)"/><TextBox x:Name="MatchThresholdBox" Text="80"/></StackPanel>
-                        <StackPanel Grid.Column="1" Spacing="6"><TextBlock Classes="fieldLabel" Text="ĐỘ KHỚP CÁ MẬP (%)"/><TextBox x:Name="SharkMatchThresholdBox" Text="90"/></StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="6"><TextBlock Classes="fieldLabel" Text="ĐỘ TIN CẬY CHỮ CÁ MẬP (%)"/><TextBox x:Name="SharkOcrConfidenceBox" Text="80"/></StackPanel>
                         <StackPanel Grid.Column="2" Spacing="6"><TextBlock Classes="fieldLabel" Text="ĐỘ TIN CẬY OCR [E] (%)"/><TextBox x:Name="OcrMatchThresholdBox" Text="80"/></StackPanel>
                     </Grid>
                     <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">

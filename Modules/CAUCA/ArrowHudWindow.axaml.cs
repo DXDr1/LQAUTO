@@ -6,6 +6,7 @@ using Avalonia.Controls.Shapes;
 using Avalonia.Media;
 using Avalonia.Threading;
 using LQAUTO.Core;
+using LQAUTO.Modules.RuaDa;
 
 namespace LQAUTO.Modules.CauCa;
 
@@ -80,5 +81,53 @@ public partial class ArrowHudWindow : Window
             HudCanvas.Children.Clear();
         else
             Dispatcher.UIThread.Post(() => HudCanvas.Children.Clear());
+    }
+
+    public void UpdateSharkDetection(ScreenRegion region, StopDetectionResult result)
+    {
+        if (!Dispatcher.UIThread.CheckAccess())
+        {
+            Dispatcher.UIThread.Post(() => UpdateSharkDetection(region, result));
+            return;
+        }
+
+        OverlayWindowHelper.ApplyFiveMClientBounds(this);
+        PixelRect overlayArea = OverlayWindowHelper.GetFiveMClientAreaOrPrimary();
+        ScreenRegion resolved = ScreenCaptureService.ResolveRegion(result.ScanRegion ?? region);
+        HudCanvas.Children.Clear();
+
+        bool hasTextBox = result.Width > 0 && result.Height > 0;
+        double left = resolved.X - overlayArea.X + (hasTextBox ? result.X - 4 : 0);
+        double top = resolved.Y - overlayArea.Y + (hasTextBox ? result.Y - 4 : 0);
+        double width = hasTextBox ? Math.Max(24, result.Width + 8) : resolved.Width;
+        double height = hasTextBox ? Math.Max(18, result.Height + 8) : resolved.Height;
+        IBrush sharkBrush = new SolidColorBrush(Color.Parse("#FF5C5C"));
+
+        var box = new Rectangle
+        {
+            Width = width,
+            Height = height,
+            Stroke = sharkBrush,
+            StrokeThickness = 3,
+            Fill = new SolidColorBrush(Color.Parse("#22FF5C5C")),
+            RadiusX = 3,
+            RadiusY = 3
+        };
+        Canvas.SetLeft(box, left);
+        Canvas.SetTop(box, top);
+        HudCanvas.Children.Add(box);
+
+        var label = new TextBlock
+        {
+            Text = $"CÁ MẬP  {result.Score:P0}",
+            Foreground = sharkBrush,
+            Background = new SolidColorBrush(Color.Parse("#E6101312")),
+            FontSize = 11,
+            FontWeight = FontWeight.Bold,
+            Padding = new Thickness(4, 2)
+        };
+        Canvas.SetLeft(label, left);
+        Canvas.SetTop(label, Math.Max(0, top - 22));
+        HudCanvas.Children.Add(label);
     }
 }

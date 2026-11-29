@@ -60,7 +60,7 @@ public class CauCaSettings
 
     public string MatchThreshold { get; set; } = "80";
 
-    public string SharkMatchThreshold { get; set; } = "90";
+    public string SharkOcrConfidence { get; set; } = "80";
 
     public string OcrMatchThreshold { get; set; } = "80";
 

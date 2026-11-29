@@ -101,7 +101,7 @@
                                       IsChecked="True"/>
                             <TextBlock Classes="fieldLabel"
                                        Margin="26,0,0,0"
-                                       Text="Đọc chữ “Cá Mập” trước khi tiếp tục quăng mồi."
+                                       Text="Nhận diện 10 loại cá hỗ trợ; Cá Mập sẽ ngăn bấm phím cuối."
                                        TextWrapping="Wrap"/>
                         </StackPanel>
                     </StackPanel>
@@ -117,7 +117,7 @@
                 </Grid>
             </Border>
 
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="14">
                 <Border Grid.Column="0" Classes="panel">
                     <StackPanel Spacing="12">
                         <TextBlock Classes="eyebrow" Text="A / VÙNG CHÍNH"/>
@@ -134,7 +134,21 @@
                 </Border>
                 <Border Grid.Column="1" Classes="panel">
                     <StackPanel Spacing="12">
-                        <TextBlock Classes="eyebrow" Text="B / VÙNG XÁC NHẬN"/>
+                        <TextBlock Classes="eyebrow" Text="B / VÙNG ĐỌC TÊN CÁ"/>
+                        <TextBlock Classes="sectionTitle" Text="OCR thông tin cá"/>
+                        <Border Classes="inset" Padding="12" MinHeight="48">
+                            <TextBlock x:Name="SharkOcrRegionText" Text="Chưa chọn vùng OCR tên cá" Foreground="{DynamicResource AppTextBrush}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                        </Border>
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                            <Button Grid.Column="0" Content="CHỌN" Click="SelectSharkOcrRegion_Click" HorizontalAlignment="Stretch"/>
+                            <Button Grid.Column="1" Content="XEM" Click="PreviewSharkOcrRegion_Click" HorizontalAlignment="Stretch"/>
+                            <Button Grid.Column="2" Content="XÓA" Click="ClearSharkOcrRegion_Click" HorizontalAlignment="Stretch"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Classes="panel">
+                    <StackPanel Spacing="12">
+                        <TextBlock Classes="eyebrow" Text="C / VÙNG XÁC NHẬN"/>
                         <TextBlock Classes="sectionTitle" Text="OCR ký tự [E]"/>
                         <Border Classes="inset" Padding="12" MinHeight="48">
                             <TextBlock x:Name="CastPromptRegionText" Text="Chưa chọn vùng OCR [E]" Foreground="{DynamicResource AppTextBrush}" TextWrapping="Wrap" VerticalAlignment="Center"/>

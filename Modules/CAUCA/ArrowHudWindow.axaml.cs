@@ -83,51 +83,54 @@ public partial class ArrowHudWindow : Window
             Dispatcher.UIThread.Post(() => HudCanvas.Children.Clear());
     }
 
-    public void UpdateSharkDetection(ScreenRegion region, StopDetectionResult result)
+    public void UpdateOcrDetections(ScreenRegion region, IReadOnlyList<OcrTextDetectionResult> results)
     {
         if (!Dispatcher.UIThread.CheckAccess())
         {
-            Dispatcher.UIThread.Post(() => UpdateSharkDetection(region, result));
+            Dispatcher.UIThread.Post(() => UpdateOcrDetections(region, results));
             return;
         }
 
         OverlayWindowHelper.ApplyFiveMClientBounds(this);
         PixelRect overlayArea = OverlayWindowHelper.GetFiveMClientAreaOrPrimary();
-        ScreenRegion resolved = ScreenCaptureService.ResolveRegion(result.ScanRegion ?? region);
+        ScreenRegion resolved = ScreenCaptureService.ResolveRegion(region);
         HudCanvas.Children.Clear();
 
-        bool hasTextBox = result.Width > 0 && result.Height > 0;
-        double left = resolved.X - overlayArea.X + (hasTextBox ? result.X - 4 : 0);
-        double top = resolved.Y - overlayArea.Y + (hasTextBox ? result.Y - 4 : 0);
-        double width = hasTextBox ? Math.Max(24, result.Width + 8) : resolved.Width;
-        double height = hasTextBox ? Math.Max(18, result.Height + 8) : resolved.Height;
-        IBrush sharkBrush = new SolidColorBrush(Color.Parse("#FF5C5C"));
-
-        var box = new Rectangle
+        foreach (OcrTextDetectionResult result in results)
         {
-            Width = width,
-            Height = height,
-            Stroke = sharkBrush,
-            StrokeThickness = 3,
-            Fill = new SolidColorBrush(Color.Parse("#22FF5C5C")),
-            RadiusX = 3,
-            RadiusY = 3
-        };
-        Canvas.SetLeft(box, left);
-        Canvas.SetTop(box, top);
-        HudCanvas.Children.Add(box);
+            bool isShark = string.Equals(result.Text, "Cá Mập", StringComparison.Ordinal);
+            IBrush color = new SolidColorBrush(Color.Parse(isShark ? "#FF5C5C" : "#55D8FF"));
+            double left = resolved.X - overlayArea.X + result.X - 4;
+            double top = resolved.Y - overlayArea.Y + result.Y - 4;
+            double width = Math.Max(20, result.Width + 8);
+            double height = Math.Max(16, result.Height + 8);
 
-        var label = new TextBlock
-        {
-            Text = $"CÁ MẬP  {result.Score:P0}",
-            Foreground = sharkBrush,
-            Background = new SolidColorBrush(Color.Parse("#E6101312")),
-            FontSize = 11,
-            FontWeight = FontWeight.Bold,
-            Padding = new Thickness(4, 2)
-        };
-        Canvas.SetLeft(label, left);
-        Canvas.SetTop(label, Math.Max(0, top - 22));
-        HudCanvas.Children.Add(label);
+            var box = new Rectangle
+            {
+                Width = width,
+                Height = height,
+                Stroke = color,
+                StrokeThickness = isShark ? 3 : 2,
+                Fill = new SolidColorBrush(Color.Parse(isShark ? "#22FF5C5C" : "#1655D8FF")),
+                RadiusX = 3,
+                RadiusY = 3
+            };
+            Canvas.SetLeft(box, left);
+            Canvas.SetTop(box, top);
+            HudCanvas.Children.Add(box);
+
+            var label = new TextBlock
+            {
+                Text = $"{result.Text}  {result.Score:P0}",
+                Foreground = color,
+                Background = new SolidColorBrush(Color.Parse("#E6101312")),
+                FontSize = 11,
+                FontWeight = FontWeight.SemiBold,
+                Padding = new Thickness(4, 2)
+            };
+            Canvas.SetLeft(label, left);
+            Canvas.SetTop(label, Math.Max(0, top - 22));
+            HudCanvas.Children.Add(label);
+        }
     }
 }

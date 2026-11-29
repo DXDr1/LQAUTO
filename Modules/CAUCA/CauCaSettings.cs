@@ -94,6 +94,8 @@ public class CauCaSettings
 
     public ScreenRegion? CastPromptOcrRegion { get; set; }
 
+    public ScreenRegion? SharkOcrRegion { get; set; }
+
     public string CastPromptSoundEffect { get; set; } = "1.mp3";
 
     public bool ArrowHudEnabled { get; set; } = true;

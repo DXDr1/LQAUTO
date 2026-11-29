@@ -76,6 +76,49 @@ public sealed class RuaDaStopDetector : IDisposable
         }
     }
 
+    public List<OcrTextDetectionResult> DetectTextRegions(ScreenRegion scanRegion)
+    {
+        try
+        {
+            using Bitmap bitmap = ScreenCaptureService.CaptureRegion(scanRegion);
+            if (bitmap.Width < 20 || bitmap.Height < 20)
+                return [];
+
+            EnsurePaddleEngine();
+            using Mat mat = BitmapToBgrMat(bitmap);
+            return SharedPaddleOcrService.RunFullRegions(mat)
+                .Select(region =>
+                {
+                    Rect box = region.Rect.BoundingRect();
+                    Rectangle clamped = ClampRectangle(
+                        new Rectangle(box.X, box.Y, box.Width, box.Height),
+                        bitmap.Width,
+                        bitmap.Height);
+                    return new OcrTextDetectionResult(
+                        region.Text,
+                        region.Score,
+                        clamped.X,
+                        clamped.Y,
+                        clamped.Width,
+                        clamped.Height,
+                        scanRegion);
+                })
+                .OrderBy(result => result.Y)
+                .ThenBy(result => result.X)
+                .ToList();
+        }
+        catch
+        {
+            return [];
+        }
+    }
+
+    public static bool MatchesExpectedText(string? text, string expectedText)
+    {
+        string expected = NormalizeOcrText(expectedText);
+        return !string.IsNullOrEmpty(expected) && NormalizeOcrText(text).Contains(expected, StringComparison.Ordinal);
+    }
+
     private static ScreenRegion? CreateTopRightSixteenthScanRegion()
     {
         FiveMWindowInfo? window = FiveMTargetService.ResolveWindow();
@@ -332,3 +375,12 @@ public readonly record struct StopDetectionResult(
         return this with { ScanRegion = scanRegion };
     }
 }
+
+public readonly record struct OcrTextDetectionResult(
+    string Text,
+    double Score,
+    int X,
+    int Y,
+    int Width,
+    int Height,
+    ScreenRegion ScanRegion);

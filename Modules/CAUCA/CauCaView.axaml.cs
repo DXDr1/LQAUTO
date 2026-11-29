@@ -22,6 +22,19 @@ public partial class CauCaView : UserControl
     private const int CastPromptScanDelayMinMs = 500;
     private const int CastPromptScanDelayMaxMs = 1000;
     private const int CastPromptScanDurationMs = 1200;
+    private static readonly string[] SupportedFishNames =
+    [
+        "Cá Hồng Vịnh",
+        "Cá Hồi Chấm",
+        "Cá Nục Heo",
+        "Cá Răng Dao",
+        "Cá Tuyết",
+        "Cá Mập",
+        "Cá Cơm",
+        "Cá Mú",
+        "Cá Hồi",
+        "Cá Ngừ"
+    ];
 
     private CauCaSettings _settings;
     private CancellationTokenSource? _scanCancellation;
@@ -152,6 +165,12 @@ public partial class CauCaView : UserControl
         if (_settings.Region == null)
         {
             StatusText.Text = "Vui lòng chọn vùng nhận diện trước";
+            return false;
+        }
+
+        if (_settings.SharkDetectionEnabled && _settings.SharkOcrRegion == null)
+        {
+            StatusText.Text = "Vui lòng chọn vùng OCR thông tin cá trước";
             return false;
         }
 
@@ -372,8 +391,8 @@ public partial class CauCaView : UserControl
         if (detector == null)
             throw new InvalidOperationException("Không khởi tạo được OCR chữ Cá Mập.");
 
-        if (_settings.Region == null)
-            throw new InvalidOperationException("Vùng quét cá mập chưa được cấu hình.");
+        if (_settings.SharkOcrRegion == null)
+            throw new InvalidOperationException("Vùng OCR thông tin cá chưa được cấu hình.");
 
         DateTime deadline = DateTime.UtcNow.AddMilliseconds(Math.Max(0, durationMs));
         do
@@ -389,14 +408,35 @@ public partial class CauCaView : UserControl
             await SetActivityAsync("P6", "Đang đọc chữ Cá Mập", $"Loop #{loop} • còn {remainingMs}ms • confidence tốt nhất {bestScore:P0}");
 
             double confidence = Math.Clamp(ParseDoubleOrDefault(_settings.SharkOcrConfidence, 80), 1, 100) / 100.0;
-            StopDetectionResult result = await Task.Run(
-                () => detector.DetectText("Cá Mập", _settings.Region, confidence),
+            List<OcrTextDetectionResult> rawTexts = await Task.Run(
+                () => detector.DetectTextRegions(_settings.SharkOcrRegion),
                 token);
-            bestScore = Math.Max(bestScore, result.Score);
-            if (result.IsFound)
+            List<OcrTextDetectionResult> fishTexts = rawTexts
+                .Select(item => TryMatchFishName(item.Text, out string canonicalName)
+                    ? item with { Text = canonicalName }
+                    : (OcrTextDetectionResult?)null)
+                .Where(item => item.HasValue)
+                .Select(item => item!.Value)
+                .ToList();
+            await UpdateOcrHudAsync(_settings.SharkOcrRegion, fishTexts);
+            if (fishTexts.Count > 0)
             {
+                bestScore = Math.Max(bestScore, fishTexts.Max(item => item.Score));
+                await SetActivityAsync(
+                    "P6",
+                    "Đã đọc tên cá",
+                    $"Loop #{loop} • {string.Join(", ", fishTexts.Select(item => $"{item.Text} {item.Score:P0}"))}");
+            }
+
+            OcrTextDetectionResult? sharkText = fishTexts
+                .Where(item => item.Score >= confidence && string.Equals(item.Text, "Cá Mập", StringComparison.Ordinal))
+                .OrderByDescending(item => item.Score)
+                .Cast<OcrTextDetectionResult?>()
+                .FirstOrDefault();
+            if (sharkText.HasValue)
+            {
+                bestScore = Math.Max(bestScore, sharkText.Value.Score);
                 LastSharkDetected = true;
-                await UpdateSharkHudAsync(_settings.Region, result);
                 return (true, bestScore);
             }
 
@@ -409,6 +449,21 @@ public partial class CauCaView : UserControl
         while (DateTime.UtcNow < deadline);
 
         return (false, bestScore);
+    }
+
+    private static bool TryMatchFishName(string? ocrText, out string canonicalName)
+    {
+        foreach (string fishName in SupportedFishNames)
+        {
+            if (RuaDaStopDetector.MatchesExpectedText(ocrText, fishName))
+            {
+                canonicalName = fishName;
+                return true;
+            }
+        }
+
+        canonicalName = string.Empty;
+        return false;
     }
 
     private async Task<List<string>> SatisfyFoodAndWaterAsync(long loop, CancellationToken token)
@@ -716,7 +771,7 @@ public partial class CauCaView : UserControl
         await Dispatcher.UIThread.InvokeAsync(() => _arrowHudWindow?.ClearDetections());
     }
 
-    private async Task UpdateSharkHudAsync(ScreenRegion region, StopDetectionResult result)
+    private async Task UpdateOcrHudAsync(ScreenRegion region, IReadOnlyList<OcrTextDetectionResult> results)
     {
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
@@ -726,7 +781,7 @@ public partial class CauCaView : UserControl
             _arrowHudWindow ??= new ArrowHudWindow();
             if (!_arrowHudWindow.IsVisible)
                 _arrowHudWindow.Show();
-            _arrowHudWindow.UpdateSharkDetection(region, result);
+            _arrowHudWindow.UpdateOcrDetections(region, results);
         });
     }
 
@@ -788,6 +843,7 @@ public partial class CauCaView : UserControl
         RegionText.Text = _settings.Region == null
             ? "Chưa chọn vùng"
             : $"Vùng: {_settings.Region}";
+        UpdateSharkOcrRegionText();
         UpdateCastPromptRegionText();
         StatusText.Text = "Sẵn sàng";
     }
@@ -874,6 +930,9 @@ public partial class CauCaView : UserControl
         if (_settings.CastPromptOcrRegion != null && FiveMTargetService.IsFiveMAvailable())
             _settings.CastPromptOcrRegion = FiveMTargetService.NormalizeRelativeRegion(_settings.CastPromptOcrRegion);
 
+        if (_settings.SharkOcrRegion != null && FiveMTargetService.IsFiveMAvailable())
+            _settings.SharkOcrRegion = FiveMTargetService.NormalizeRelativeRegion(_settings.SharkOcrRegion);
+
         _settings.Save();
         UpdateArrowHudVisibility();
         UpdateFishingAlertOverrides();
@@ -906,6 +965,76 @@ public partial class CauCaView : UserControl
         CastPromptSoundComboBox.ItemsSource = items;
         CastPromptSoundComboBox.SelectedItem = items.FirstOrDefault(item => string.Equals(item, current, StringComparison.OrdinalIgnoreCase))
             ?? RuaDaSoundEffectPlayer.NoneItem;
+    }
+
+    private async void SelectSharkOcrRegion_Click(object? sender, RoutedEventArgs e)
+    {
+        SaveUiToSettings();
+        Window? mainWindow = GetMainWindow();
+        if (mainWindow == null)
+        {
+            StatusText.Text = "Không tìm thấy cửa sổ chính";
+            return;
+        }
+
+        RegionSelectorWindow? selectorWindow = null;
+        try
+        {
+            StatusText.Text = "Đang chọn vùng OCR thông tin cá...";
+            selectorWindow = new RegionSelectorWindow();
+            Task<ScreenRegion?> selectTask = selectorWindow.SelectRegionAsync();
+            mainWindow.Hide();
+            ScreenRegion? selectedRegion = await selectTask;
+            mainWindow.Show();
+            mainWindow.Activate();
+
+            if (selectedRegion == null)
+            {
+                StatusText.Text = "Đã hủy chọn vùng OCR thông tin cá";
+                return;
+            }
+
+            _settings.SharkOcrRegion = selectedRegion;
+            SaveUiToSettings();
+            UpdateSharkOcrRegionText();
+            StatusText.Text = "Đã lưu vùng OCR thông tin cá";
+        }
+        catch (Exception ex)
+        {
+            mainWindow.Show();
+            mainWindow.Activate();
+            StatusText.Text = $"Lỗi chọn vùng OCR thông tin cá: {ex.Message}";
+            try { selectorWindow?.Close(); }
+            catch { }
+        }
+    }
+
+    private void PreviewSharkOcrRegion_Click(object? sender, RoutedEventArgs e)
+    {
+        SaveUiToSettings();
+        if (_settings.SharkOcrRegion == null)
+        {
+            StatusText.Text = "Chưa chọn vùng OCR thông tin cá";
+            return;
+        }
+
+        new RegionPreviewWindow(_settings.SharkOcrRegion).Show();
+        StatusText.Text = "Đang hiển thị vùng OCR thông tin cá";
+    }
+
+    private void ClearSharkOcrRegion_Click(object? sender, RoutedEventArgs e)
+    {
+        _settings.SharkOcrRegion = null;
+        _settings.Save();
+        UpdateSharkOcrRegionText();
+        StatusText.Text = "Đã xóa vùng OCR thông tin cá";
+    }
+
+    private void UpdateSharkOcrRegionText()
+    {
+        SharkOcrRegionText.Text = _settings.SharkOcrRegion == null
+            ? "Chưa chọn vùng OCR thông tin cá"
+            : $"Vùng OCR tên cá: {_settings.SharkOcrRegion}";
     }
 
     private async void SelectCastPromptRegion_Click(object? sender, RoutedEventArgs e)

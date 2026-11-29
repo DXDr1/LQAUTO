@@ -119,6 +119,42 @@ public sealed class RuaDaStopDetector : IDisposable
         return !string.IsNullOrEmpty(expected) && NormalizeOcrText(text).Contains(expected, StringComparison.Ordinal);
     }
 
+    public static double GetTextMatchSimilarity(string? text, string expectedText)
+    {
+        string actual = NormalizeOcrText(text);
+        string expected = NormalizeOcrText(expectedText);
+        if (string.IsNullOrEmpty(actual) || string.IsNullOrEmpty(expected))
+            return 0;
+
+        if (actual.Contains(expected, StringComparison.Ordinal))
+            return 1;
+
+        int distance = CalculateEditDistance(actual, expected);
+        return 1.0 - distance / (double)Math.Max(actual.Length, expected.Length);
+    }
+
+    private static int CalculateEditDistance(string left, string right)
+    {
+        int[] previous = Enumerable.Range(0, right.Length + 1).ToArray();
+        int[] current = new int[right.Length + 1];
+
+        for (int i = 1; i <= left.Length; i++)
+        {
+            current[0] = i;
+            for (int j = 1; j <= right.Length; j++)
+            {
+                int substitutionCost = left[i - 1] == right[j - 1] ? 0 : 1;
+                current[j] = Math.Min(
+                    Math.Min(current[j - 1] + 1, previous[j] + 1),
+                    previous[j - 1] + substitutionCost);
+            }
+
+            (previous, current) = (current, previous);
+        }
+
+        return previous[right.Length];
+    }
+
     private static ScreenRegion? CreateTopRightSixteenthScanRegion()
     {
         FiveMWindowInfo? window = FiveMTargetService.ResolveWindow();
@@ -328,6 +364,8 @@ public sealed class RuaDaStopDetector : IDisposable
             .Replace('1', 'I')
             .Replace('|', 'I')
             .Replace('!', 'I')
+            .Replace('Đ', 'D')
+            .Replace('đ', 'D')
             .ToUpperInvariant()
             .Normalize(NormalizationForm.FormD);
 

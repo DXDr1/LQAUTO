@@ -453,13 +453,25 @@ public partial class CauCaView : UserControl
 
     private static bool TryMatchFishName(string? ocrText, out string canonicalName)
     {
-        foreach (string fishName in SupportedFishNames)
+        string? exactMatch = SupportedFishNames.FirstOrDefault(
+            fishName => RuaDaStopDetector.MatchesExpectedText(ocrText, fishName));
+        if (exactMatch != null)
         {
-            if (RuaDaStopDetector.MatchesExpectedText(ocrText, fishName))
-            {
-                canonicalName = fishName;
-                return true;
-            }
+            canonicalName = exactMatch;
+            return true;
+        }
+
+        (string Name, double Similarity) bestMatch = SupportedFishNames
+            .Select(fishName => (fishName, RuaDaStopDetector.GetTextMatchSimilarity(ocrText, fishName)))
+            .OrderByDescending(match => match.Item2)
+            .First();
+
+        // Tolerate one common OCR character error in short labels and up to two
+        // in longer labels, while still rejecting unrelated HUD text.
+        if (bestMatch.Similarity >= 0.78)
+        {
+            canonicalName = bestMatch.Name;
+            return true;
         }
 
         canonicalName = string.Empty;

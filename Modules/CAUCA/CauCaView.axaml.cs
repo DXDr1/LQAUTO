@@ -37,6 +37,7 @@ public partial class CauCaView : UserControl
     ];
 
     private CauCaSettings _settings;
+    private readonly CauCaFoodWaterScanner _foodWaterScanner;
     private CancellationTokenSource? _scanCancellation;
     private ArrowDetector? _arrowDetector;
     private Task<ArrowDetector>? _arrowDetectorLoadTask;
@@ -71,6 +72,7 @@ public partial class CauCaView : UserControl
         InitializeComponent();
 
         _settings = CauCaSettings.Load();
+        _foodWaterScanner = new CauCaFoodWaterScanner();
         WarmUpArrowDetector();
         WarmUpSharkTextDetector();
         WarmUpCastPromptDetector();
@@ -597,7 +599,11 @@ public partial class CauCaView : UserControl
         {
             token.ThrowIfCancellationRequested();
             checkNumber++;
-            (int? foodPercent, int? waterPercent) = CanhBaoAlertState.GetPercentSnapshot();
+            // Scan independently here. Previously this read CanhBaoAlertState,
+            // which stayed empty unless the CẢNH BÁO module was also open.
+            (int? foodPercent, int? waterPercent) = await Task.Run(
+                _foodWaterScanner.Measure,
+                token);
             bool foodLow = _settings.AutoEatEnabled && IsAtOrBelowThreshold(foodPercent, _settings.EatThreshold);
             bool waterLow = _settings.AutoDrinkEnabled && IsAtOrBelowThreshold(waterPercent, _settings.DrinkThreshold);
 

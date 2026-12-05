@@ -15,6 +15,7 @@ public sealed class NativeDirectXLedOverlay : IDisposable
     private const int WsExNoActivate = 0x08000000;
     private const int WsExTopmost = 0x00000008;
     private const int SwShownoactivate = 4;
+    private const int SwHide = 0;
     private const int SwpNoActivate = 0x0010;
     private const int SwpShowWindow = 0x0040;
     private static readonly nint HwndTopmost = new(-1);
@@ -62,6 +63,12 @@ public sealed class NativeDirectXLedOverlay : IDisposable
             DisposeRenderer();
             return false;
         }
+    }
+
+    public void Hide()
+    {
+        if (_hwnd != 0)
+            ShowWindow(_hwnd, SwHide);
     }
 
     private bool Render()
@@ -176,7 +183,15 @@ public sealed class NativeDirectXLedOverlay : IDisposable
 
     private static nint StaticWindowProcedure(nint hwnd, uint message, nint wParam, nint lParam)
     {
-        if (message == 0x0084) return new nint(-1);
+        // Keep this HWND as the hit-test target so WM_SETCURSOR reaches us.
+        // HTTRANSPARENT forwards WM_SETCURSOR to the clock HWND and Windows
+        // restores the arrow cursor over the HUD.
+        if (message == 0x0084) return new nint(1);
+        if (message == 0x0020)
+        {
+            SetCursor(0);
+            return new nint(1);
+        }
         if (message == 0x0021) return new nint(3);
         return DefWindowProc(hwnd, message, wParam, lParam);
     }
@@ -238,6 +253,8 @@ public sealed class NativeDirectXLedOverlay : IDisposable
     private static extern bool SetWindowPos(nint hwnd, nint insertAfter, int x, int y, int width, int height, int flags);
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool SetWindowDisplayAffinity(nint hwnd, uint affinity);
+    [DllImport("user32.dll")]
+    private static extern nint SetCursor(nint cursor);
     [DllImport("user32.dll")]
     private static extern nint DefWindowProc(nint hwnd, uint msg, nint wParam, nint lParam);
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]

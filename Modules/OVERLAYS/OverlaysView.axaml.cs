@@ -494,6 +494,15 @@ public partial class OverlaysView : UserControl
         ToggleAndApply(() => _settings.HideFromCapture = next);
     }
 
+    private void ModuleIndicatorCard_Click(object? sender, RoutedEventArgs e)
+    {
+        bool next = !_settings.ModuleIndicatorEnabled;
+        UiButtonClickSoundPlayer.PlayButtonToggle(next);
+        e.Handled = true;
+        ToggleAndApply(() => _settings.ModuleIndicatorEnabled = next);
+        OverlayClockDockService.Show(_settings);
+    }
+
     private void UpdateCardStates()
     {
         SetCaptureBarState(HideCaptureCard, HideCaptureTag, HideCaptureLamp, HideCaptureStateText, _settings.HideFromCapture, _settings.HideFromCapture);
@@ -501,6 +510,7 @@ public partial class OverlaysView : UserControl
         SetPowerButtonState(CanhBaoCard, CanhBaoTag, CanhBaoLamp, CanhBaoStateText, _settings.CanhBaoAlertOverlayEnabled, _isOn && _settings.CanhBaoAlertOverlayEnabled);
         SetPowerButtonState(HudCard, HudTag, HudLamp, HudStateText, _settings.CanhBaoHudOverlayEnabled, _isOn && _settings.CanhBaoHudOverlayEnabled);
         SetPowerButtonState(MayTinhCard, MayTinhTag, MayTinhLamp, MayTinhStateText, _settings.MayTinhHighlightOverlayEnabled, _isOn && _settings.MayTinhHighlightOverlayEnabled);
+        SetPowerButtonState(ModuleIndicatorCard, ModuleIndicatorTag, ModuleIndicatorLamp, ModuleIndicatorStateText, _settings.ModuleIndicatorEnabled, _settings.ModuleIndicatorEnabled);
         SetPowerButtonState(RuaDaCard, RuaDaTag, RuaDaLamp, RuaDaStateText, _settings.RuaDaCountdownOverlayEnabled, _isOn && _settings.RuaDaCountdownOverlayEnabled);
         PowerButton.Content = _isOn ? "TẮT" : "BẬT";
     }
@@ -558,9 +568,10 @@ public partial class OverlaysView : UserControl
     {
         int activeLayers = 0;
         if (_settings.MayTinhHighlightOverlayEnabled) activeLayers++;
+        if (_settings.ModuleIndicatorEnabled) activeLayers++;
 
         StatusText.Text = _isOn && OverlayHubService.OverlaysEnabled
-            ? $"BẬT - {activeLayers}/1 LỚP OVERLAY ĐANG SẴN SÀNG"
+            ? $"BẬT - {activeLayers}/2 LỚP OVERLAY ĐANG SẴN SÀNG"
             : "TẮT - TOÀN BỘ OVERLAY ĐÃ ẨN";
     }
 

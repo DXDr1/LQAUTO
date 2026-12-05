@@ -38,7 +38,7 @@
                 <StackPanel Spacing="12">
                     <TextBlock Text="ĐIỀU KHIỂN HIỂN THỊ" FontSize="17" FontWeight="SemiBold" LetterSpacing="1.8" Foreground="{DynamicResource AppPrimaryBrush}" />
 
-                    <Grid ColumnDefinitions="1*,1*" RowDefinitions="104" ColumnSpacing="10" HorizontalAlignment="Stretch">
+                    <Grid ColumnDefinitions="1*,1*,1*" RowDefinitions="104" ColumnSpacing="10" HorizontalAlignment="Stretch">
                         <Button x:Name="ClockCardButton" IsVisible="False" Classes="overlayCardButton" Grid.Row="0" Grid.Column="0" HorizontalAlignment="Stretch" Click="ClockCard_Click">
                             <Border x:Name="ClockCard" Height="104" Background="#040605" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1">
                                 <Grid RowDefinitions="6,*,28">
@@ -165,7 +165,30 @@
                             </Border>
                         </Button>
 
-                        <Button x:Name="HideCaptureCardButton" Classes="overlayCardButton" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch" Click="HideCaptureCard_Click">
+                        <Button x:Name="ModuleIndicatorCardButton" Classes="overlayCardButton" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch" Click="ModuleIndicatorCard_Click">
+                            <Border x:Name="ModuleIndicatorCard" Height="104" Background="#040605" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1">
+                                <Grid RowDefinitions="6,*,28">
+                                    <Grid Height="6">
+                                        <Rectangle Fill="#090D08" />
+                                        <Rectangle x:Name="ModuleIndicatorLamp" Height="2" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="12,0" Fill="{DynamicResource AppPrimaryBrush}" Opacity="0.24" />
+                                        <Rectangle Height="1" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Fill="{DynamicResource AppDividerBrush}" Opacity="0.65" />
+                                    </Grid>
+                                    <Grid Grid.Row="1" RowDefinitions="Auto,*" Margin="12,9,12,2">
+                                        <TextBlock Text="MODULE INDICATOR" FontSize="13" FontWeight="SemiBold" LetterSpacing="1.0" TextAlignment="Center" HorizontalAlignment="Stretch" />
+                                        <Viewbox Grid.Row="1" Width="38" Height="26" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                                                <Ellipse Width="5" Height="5" Fill="#D6C52F"/><Ellipse Width="5" Height="5" Fill="#38BDF8"/><Ellipse Width="5" Height="5" Fill="#A855F7"/><Ellipse Width="5" Height="5" Fill="#FF334C"/><Ellipse Width="5" Height="5" Fill="#22C55E"/>
+                                            </StackPanel>
+                                        </Viewbox>
+                                    </Grid>
+                                    <Border x:Name="ModuleIndicatorTag" Grid.Row="2" Height="20" Margin="12,0,12,7" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="1">
+                                        <TextBlock x:Name="ModuleIndicatorStateText" Text="SẴN SÀNG" FontSize="9" FontWeight="Black" LetterSpacing="1.0" Foreground="{DynamicResource AppMutedTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </Button>
+
+                        <Button x:Name="HideCaptureCardButton" Classes="overlayCardButton" Grid.Row="0" Grid.Column="2" HorizontalAlignment="Stretch" Click="HideCaptureCard_Click">
                             <Border x:Name="HideCaptureCard" Height="104" Background="#031012" BorderBrush="{DynamicResource AppAccentCyanBrush}" BorderThickness="1" CornerRadius="1">
                                 <Grid RowDefinitions="6,*,28">
                                     <Grid Height="6">

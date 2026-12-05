@@ -35,6 +35,7 @@ public sealed class OverlaysSettings
     public bool CanhBaoHudOverlayEnabled { get; set; } = false;
     public bool MayTinhHighlightOverlayEnabled { get; set; } = true;
     public bool RuaDaCountdownOverlayEnabled { get; set; } = false;
+    public bool ModuleIndicatorEnabled { get; set; } = true;
     public int RefreshMs { get; set; } = 250;
 
     private static string FolderPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LQAUTO");

@@ -210,6 +210,7 @@ public partial class OverlaysOverlayWindow : Window
         FrameVisual.ClockShellEnabled = clockFrameVisible;
         FrameVisual.RuaDaTimingEnabled = ruaDaTimingVisible;
         FrameVisual.AlertFrameEnabled = clockFrameVisible && OverlayHubService.CanhBaoAlertOverlayEnabled;
+        FrameVisual.ModuleIndicatorEnabled = _settings.ModuleIndicatorEnabled;
         FrameVisual.Width = clockWidth;
         FrameVisual.Height = clockHeight;
         ClockLayer.Width = clockWidth;
@@ -396,6 +397,12 @@ public partial class OverlaysOverlayWindow : Window
 
     private void UpdateDirectXLeds()
     {
+        if (!_settings.ModuleIndicatorEnabled)
+        {
+            _directXLeds.Hide();
+            return;
+        }
+
         double scale = Math.Max(0.01, RenderScaling);
         int x = Position.X + (int)Math.Round(_clockBodyLeft * scale);
         int y = Position.Y;
@@ -1001,6 +1008,7 @@ public sealed class MilitaryClockFrame : Control
     public bool ClockShellEnabled { get; set; } = true;
     public bool RuaDaTimingEnabled { get; set; } = true;
     public bool AlertFrameEnabled { get; set; } = true;
+    public bool ModuleIndicatorEnabled { get; set; } = true;
 
     public override void Render(DrawingContext context)
     {
@@ -1076,7 +1084,8 @@ public sealed class MilitaryClockFrame : Control
         bool bodyEnabled = ClockShellEnabled || alertActive;
         if (!bodyEnabled)
         {
-            DrawModuleStatusTopBay(context, w, h, top, bottom, topInset, bottomInset, center, primary, secondarySoft, dimPen, u);
+            if (ModuleIndicatorEnabled)
+                DrawModuleStatusTopBay(context, w, h, top, bottom, topInset, bottomInset, center, primary, secondarySoft, dimPen, u);
             if (RuaDaTimingEnabled)
                 DrawRuaDaTimingBar(context, w, h, center, bottom, notchHalf, notchMouth, notchDepth, primary, secondary, hairPen, dimPen, u);
 
@@ -1115,7 +1124,8 @@ public sealed class MilitaryClockFrame : Control
         double innerBottomInset = EdgeInsetAtY(topInset, bottomInset, top, bottom, innerBottom) + innerPad;
         double innerNotchHalf = Math.Clamp(notchHalf * 0.58, 36 * u, 118 * u);
         DrawInnerMechaCore(context, w, h, innerTop, innerBottom, innerTopInset, innerBottomInset, center, innerNotchHalf, innerFill, innerPen, primarySoft, secondarySoft, hairPen, dimPen, u);
-        DrawModuleStatusTopBay(context, w, h, top, bottom, topInset, bottomInset, center, primary, secondarySoft, dimPen, u);
+        if (ModuleIndicatorEnabled)
+            DrawModuleStatusTopBay(context, w, h, top, bottom, topInset, bottomInset, center, primary, secondarySoft, dimPen, u);
 
         if (RuaDaTimingEnabled)
             DrawRuaDaTimingBar(context, w, h, center, bottom, notchHalf, notchMouth, notchDepth, primary, secondary, hairPen, dimPen, u);
